@@ -1,0 +1,12 @@
+{
+  "name": "pagepress",
+  "description": "PagePress / A2Page skill family",
+  "owner": { "name": "TransonQ" },
+  "plugins": [
+    {
+      "name": "pagepress",
+      "source": "./",
+      "description": "A2Page: JSON to a single self-contained HTML file"
+    }
+  ]
+}

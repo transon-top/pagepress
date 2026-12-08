@@ -1,0 +1,246 @@
+{
+  "lang": "en",
+  "title": "B+ tree notes: why disk indexes choose it",
+  "subtitle": "Disk pages, fan-out, and range queries: concepts, a comparison, one full lookup, and a self-test",
+  "description": "B+ tree study notes: disk pages and fan-out, three invariants, the B-tree comparison, a full range query, cost boundaries, a self-test and a cheat sheet.",
+  "meta": [
+    {
+      "label": "Date",
+      "value": "2026-11-29"
+    },
+    {
+      "label": "Type",
+      "value": "Study notes"
+    },
+    {
+      "label": "Level",
+      "value": "Beginner"
+    },
+    {
+      "label": "Prerequisites",
+      "value": "Binary search trees, disk pages"
+    }
+  ],
+  "toc": {
+    "title": "Contents"
+  },
+  "blocks": [
+    {
+      "type": "text",
+      "lead": true,
+      "text": "Goal: explain why B+ trees suit disk indexes, and draw one range query by hand. Prerequisites: binary search trees and disk reads/writes in pages."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "One-sentence model",
+      "text": "A B+ tree uses high fan-out (how many children one node points to) to keep the tree 3–4 levels tall, turning a lookup into a few page reads; all data lives in leaves linked in order, so a range query adds only one sequential scan."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "The three invariants"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "All data lives in leaf nodes; internal nodes store only keys and child pointers.",
+        "Leaves are ordered by key and linked in a doubly linked list.",
+        "Each node is sized to a disk page, so page size determines fan-out."
+      ]
+    },
+    {
+      "type": "diagram",
+      "source": "flowchart TD\n  Root[\"Root: 30, 60\"] --> N1[\"10, 20\"]\n  Root --> N2[\"40, 50\"]\n  Root --> N3[\"70, 80\"]\n  N1 --> L1[\"1–9\"]\n  N1 --> L2[\"10–19\"]\n  N1 --> L3[\"20–29\"]\n  L1 -.-> L2\n  L2 -.-> L3",
+      "caption": "A three-level B+ tree: internal nodes hold keys only; leaves form an ordered list (left branch expanded)"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Deriving fan-out from a disk page"
+    },
+    {
+      "type": "formula",
+      "tex": "f = \\left\\lfloor \\frac{P}{K + P_{tr}} \\right\\rfloor",
+      "caption": "Fan-out estimate: page size P ÷ (key size K + pointer size Ptr)"
+    },
+    {
+      "type": "text",
+      "text": "With 16 KB pages, 8-byte keys, and 6-byte pointers, one internal node holds about 1,170 keys. At fan-out 1,170, three levels cover billions of entries; that is why a B+ tree stays short on disk."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "B+ tree versus B-tree"
+    },
+    {
+      "type": "compare",
+      "title": "Differences at the same page size",
+      "options": [
+        {
+          "name": "B-tree",
+          "summary": "Every node stores data, so a search can end at an internal node.",
+          "pros": [
+            "Point lookups can end at an internal node",
+            "Every node stores data"
+          ],
+          "cons": [
+            "Range queries need in-order traversal with many cross-node jumps",
+            "Lower fan-out at the same page size"
+          ],
+          "bestFor": "In-memory indexes or small data sets."
+        },
+        {
+          "name": "B+ tree",
+          "summary": "Internal nodes hold keys only; all data sits in leaves linked as a list.",
+          "pros": [
+            "Higher fan-out and a shorter tree",
+            "Range queries scan leaves sequentially",
+            "Every point lookup has the same path length"
+          ],
+          "cons": [
+            "Point lookups must reach a leaf",
+            "Code must maintain an extra leaf list"
+          ],
+          "bestFor": "Disk indexes with many range queries."
+        }
+      ],
+      "verdict": "Choose a B+ tree for disk indexes: a short tree cuts page reads, and the leaf list turns range queries into sequential I/O."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "One range query"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Start at the root",
+          "text": "Read the root page, compare the target key, and pick a child pointer."
+        },
+        {
+          "title": "Walk to a leaf",
+          "text": "Read one page per level; a 3-level tree takes at most 3 page reads."
+        },
+        {
+          "title": "Locate the leaf",
+          "text": "Binary search inside the leaf to find the start key."
+        },
+        {
+          "title": "Scan the list",
+          "text": "Follow the leaf list forward until the range upper bound is passed."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "A point lookup also takes 3 page reads; a range query adds a sequential scan of the leaf list. Every level removed saves one random page read."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Costs and boundaries"
+    },
+    {
+      "type": "table",
+      "head": [
+        "Operation",
+        "B+ tree cost",
+        "Notes"
+      ],
+      "rows": [
+        [
+          "Point lookup",
+          "O(log N) page reads",
+          "Base is fan-out f; about 3 reads at N=10^9"
+        ],
+        [
+          "Range query",
+          "Seek + sequential scan",
+          "Scan size depends on the result set"
+        ],
+        [
+          "Write",
+          "May split a node",
+          "Splits cause random writes"
+        ],
+        [
+          "Delete",
+          "May merge nodes",
+          "Merge logic is more complex than insert"
+        ]
+      ],
+      "caption": "Complexity counted in page reads, not comparisons"
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "title": "When not to use it",
+      "text": "When all data fits in memory, or writes far outnumber reads, B+ tree page allocation and split costs do not pay off; evaluate a hash index or LSM tree (log-structured merge tree) first."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Self-test"
+    },
+    {
+      "type": "todo",
+      "title": "Answer first, then check",
+      "caption": "Move on once you can answer at least 3",
+      "items": [
+        {
+          "text": "Why do B+ tree internal nodes store no data?"
+        },
+        {
+          "text": "A three-level B+ tree with fan-out 1,000 can index how many records at most?"
+        },
+        {
+          "text": "Why does a range query add one sequential scan over a point lookup?"
+        },
+        {
+          "text": "When should you not use a B+ tree?"
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "success",
+      "title": "Answer key",
+      "text": "1) Higher fan-out and a shorter tree. 2) About one billion records. 3) The leaf list spans pages. 4) All-in-memory data or write-heavy, read-light workloads."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Cheat sheet"
+    },
+    {
+      "type": "table",
+      "head": [
+        "Term",
+        "In one line"
+      ],
+      "rows": [
+        [
+          "Fan-out",
+          "How many children one node can point to"
+        ],
+        [
+          "Page",
+          "The smallest unit of a disk read or write"
+        ],
+        [
+          "Leaf list",
+          "A doubly linked list joining all leaves in order"
+        ],
+        [
+          "Tree height",
+          "Page reads from root to leaf"
+        ]
+      ],
+      "caption": "Memorize these four first when reviewing"
+    }
+  ],
+  "footer": "Study notes; numbers are teaching assumptions. Real fan-out follows page size and key length."
+}

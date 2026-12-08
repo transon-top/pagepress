@@ -1,0 +1,243 @@
+{
+  "lang": "en",
+  "title": "Log stack: Loki is enough, Elasticsearch is too heavy",
+  "subtitle": "A 20-person team, 200 GB/day, 30-day retention: POC data, monthly cost, and failure conditions",
+  "description": "Log platform study for a 20-person team: POC data, cost and ops burden for Loki, Elasticsearch and ClickHouse, with a recommendation and failure conditions.",
+  "meta": [
+    {
+      "label": "Date",
+      "value": "2026-11-28"
+    },
+    {
+      "label": "Team",
+      "value": "Platform"
+    },
+    {
+      "label": "Type",
+      "value": "Technical study"
+    },
+    {
+      "label": "Class",
+      "value": "Internal"
+    }
+  ],
+  "toc": {
+    "title": "Contents"
+  },
+  "blocks": [
+    {
+      "type": "text",
+      "lead": true,
+      "text": "Goal: pick one of Loki, Elasticsearch, or ClickHouse for 200 GB/day of writes, 30-day retention, and a team of one. The numbers below come from a 12-day POC (proof of concept), not vendor benchmarks."
+    },
+    {
+      "type": "callout",
+      "tone": "success",
+      "title": "Recommendation",
+      "text": "Choose Loki: queries and alerts are sufficient, monthly cost is about one third of Elasticsearch, and one person can maintain it. Re-evaluate Elasticsearch when steady writes exceed 50 GB/day or when cross-field full-text search and complex aggregations are required."
+    },
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Candidates",
+          "value": "3"
+        },
+        {
+          "label": "POC duration",
+          "value": "12 days",
+          "note": "Load tests and failure drills included"
+        },
+        {
+          "label": "Loki monthly cost",
+          "value": "¥1,800",
+          "note": "200 GB/day, 30-day retention"
+        },
+        {
+          "label": "Query P95",
+          "value": "1.9 s",
+          "note": "Last 7 days of logs"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Loki primary, ES for audits only"
+    },
+    {
+      "type": "text",
+      "text": "Make Loki the only log entry point and keep 30 days hot; move colder data to object storage for archiving. Keep Elasticsearch only for audit cases that need full-text search. Skip ClickHouse for now and avoid maintaining a separate OLAP (analytical database) stack."
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Week 1: connect",
+          "text": "Collect three production services with Promtail, keep 7 days, and verify queries and alerts."
+        },
+        {
+          "title": "Week 2: migrate dashboards",
+          "text": "Move existing ELK (Elasticsearch log stack) query dashboards to Loki, keep 30 days, and check alert hit rates."
+        },
+        {
+          "title": "Week 3: retire the old cluster",
+          "text": "Keep the old ES cluster read-only for 14 days, confirm no queries remain, then shut it down."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "POC results"
+    },
+    {
+      "type": "chart",
+      "kind": "bar",
+      "title": "Monthly cost",
+      "note": "Unit: CNY/month; estimated at 200 GB/day with 30-day retention",
+      "data": [
+        {
+          "label": "Loki",
+          "value": 1800
+        },
+        {
+          "label": "ClickHouse",
+          "value": 3400
+        },
+        {
+          "label": "Elasticsearch",
+          "value": 6200
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "head": [
+        "Dimension",
+        "Loki",
+        "Elasticsearch",
+        "ClickHouse"
+      ],
+      "rows": [
+        [
+          "Query P95",
+          "1.9 s",
+          "0.8 s",
+          "1.1 s"
+        ],
+        [
+          "Full-text search",
+          "Labels + limited grep",
+          "Strong",
+          "Strong"
+        ],
+        [
+          "Ops effort",
+          "0.2 person",
+          "1 person",
+          "0.5 person"
+        ],
+        [
+          "Monthly cost",
+          "¥1,800",
+          "¥6,200",
+          "¥3,400"
+        ],
+        [
+          "Scaling",
+          "Add object storage",
+          "Add nodes",
+          "Add shards"
+        ]
+      ],
+      "caption": "Data from a 12-day POC; costs use on-demand cloud pricing and exclude labor"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Test method"
+    },
+    {
+      "type": "text",
+      "text": "The POC used three 8-core, 32 GB nodes replaying 7 days of real logs, 1.4 TB in total. Query samples were 20 common dashboard statements, each run 10 times, reporting P95 (the latency 95% of requests stay under). Costs use on-demand pricing in the same region and exclude labor."
+    },
+    {
+      "type": "table",
+      "head": [
+        "Item",
+        "Setting"
+      ],
+      "rows": [
+        [
+          "Data volume",
+          "1.4 TB / 7 days"
+        ],
+        [
+          "Write peak",
+          "32k lines/s"
+        ],
+        [
+          "Query sample",
+          "20 dashboard statements"
+        ],
+        [
+          "Comparison",
+          "3 nodes of the same size"
+        ]
+      ],
+      "caption": "The POC environment differs from production; use the conclusions at the order-of-magnitude level"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Risks and boundaries"
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "title": "Failure conditions",
+      "text": "When writes exceed 50 GB/day, retention exceeds 90 days, or cross-field full-text search and complex aggregations are required, Loki's query and cost advantages disappear; re-evaluate Elasticsearch."
+    },
+    {
+      "type": "list",
+      "items": [
+        "If Loki label cardinality (the number of distinct label combinations) gets out of hand, queries degrade; cap the label count before launch.",
+        "Object storage retrieval fees rise with heavy querying of cold data; review monthly cost every month.",
+        "With one maintainer, every option must keep a read-only path back to the old ELK stack."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Appendix: cost basis"
+    },
+    {
+      "type": "table",
+      "head": [
+        "Item",
+        "Basis"
+      ],
+      "rows": [
+        [
+          "Write volume",
+          "200 GB/day, compressed"
+        ],
+        [
+          "Retention",
+          "30 days of hot data"
+        ],
+        [
+          "Object storage",
+          "Standard tier, retrieval excluded"
+        ],
+        [
+          "Labor",
+          "Excluded; counted as 0.2 person"
+        ]
+      ],
+      "caption": "Prices are November 2026 on-demand rates in the same region; contract discounts excluded"
+    }
+  ],
+  "footer": "Study closed 2026-11-28; POC data covers only the current scale, so re-evaluate after the scale changes."
+}

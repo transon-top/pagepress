@@ -1,0 +1,205 @@
+{
+  "lang": "en",
+  "title": "Message queue notes: Kafka / RabbitMQ / NATS",
+  "subtitle": "A study for a small team: recommendation, comparison dimensions, and a learning path",
+  "description": "Kafka, RabbitMQ and NATS for a small team: a recommendation, plus throughput, ops cost, ecosystem and learning curve, with a learning path.",
+  "meta": [
+    {
+      "label": "Date",
+      "value": "2026-11-29"
+    },
+    {
+      "label": "Type",
+      "value": "Technical study"
+    },
+    {
+      "label": "Class",
+      "value": "Internal"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "lead": true,
+      "text": "The goal is not the strongest option, but the one this team can run reliably for six months. Scope is limited to managed services or a single-datacenter deployment; multi-cloud is out of scope."
+    },
+    {
+      "type": "callout",
+      "tone": "success",
+      "title": "Recommendation",
+      "text": "Start with RabbitMQ: routing is sufficient, operational burden is low, and community examples are plentiful. Re-evaluate Kafka once daily volume holds above 50 million messages. NATS suits edge and lightweight cases and stays out of the primary role for now."
+    },
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Candidates",
+          "value": "3"
+        },
+        {
+          "label": "POC duration",
+          "value": "6 days",
+          "note": "Load tests and failure drills included"
+        },
+        {
+          "label": "Final choice",
+          "value": "1",
+          "note": "The rest stay under observation"
+        }
+      ]
+    },
+    {
+      "type": "compare",
+      "title": "Pros and cons",
+      "options": [
+        {
+          "name": "Kafka",
+          "summary": "A log-oriented message system that writes in partition order.",
+          "pros": [
+            "Highest throughput ceiling with mature horizontal scaling",
+            "Messages can be replayed, which suits event sourcing",
+            "Rich ecosystem and many managed options"
+          ],
+          "cons": [
+            "High operational complexity; partitions and consumer groups are easy to misconfigure",
+            "Wasteful at small scale"
+          ],
+          "bestFor": "High-throughput event streams that need replay."
+        },
+        {
+          "name": "RabbitMQ",
+          "summary": "A traditional message broker with flexible routing.",
+          "pros": [
+            "Mature routing and retry semantics",
+            "Quick to learn; runs on one machine",
+            "Clear admin UI keeps troubleshooting cheap"
+          ],
+          "cons": [
+            "Very high throughput needs a cluster and tuning",
+            "Performance drops sharply when queues back up"
+          ],
+          "bestFor": "Task distribution, delayed messages, and mid-sized business messaging."
+        },
+        {
+          "name": "NATS",
+          "summary": "Lightweight publish/subscribe in a single binary.",
+          "pros": [
+            "Minimal deployment and small footprint",
+            "Low latency, good for edge and real-time notifications"
+          ],
+          "cons": [
+            "Persistence and ecosystem trail the other two",
+            "Complex routing must be built yourself"
+          ],
+          "bestFor": "Service notifications, config broadcast, and edge nodes."
+        }
+      ],
+      "verdict": "For six months, one person owns the message middleware, so operational cost matters more than peak throughput; RabbitMQ wins."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Key dimensions"
+    },
+    {
+      "type": "table",
+      "head": [
+        "Dimension",
+        "Kafka",
+        "RabbitMQ",
+        "NATS"
+      ],
+      "rows": [
+        [
+          "Single-node throughput",
+          "Very high",
+          "Medium",
+          "High"
+        ],
+        [
+          "Latency",
+          "Milliseconds",
+          "Microseconds to milliseconds",
+          "Microseconds"
+        ],
+        [
+          "Replay",
+          "Yes",
+          "No",
+          "Limited"
+        ],
+        [
+          "Operational complexity",
+          "High",
+          "Low",
+          "Very low"
+        ],
+        [
+          "Managed services",
+          "Many",
+          "Many",
+          "Few"
+        ]
+      ],
+      "caption": "Conclusions come from POC measurements and official docs, not benchmark rankings"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Concept mapping for frontend developers"
+    },
+    {
+      "type": "table",
+      "head": [
+        "Familiar frontend idea",
+        "Message queue counterpart",
+        "Difference"
+      ],
+      "rows": [
+        [
+          "EventEmitter",
+          "Publish/subscribe",
+          "Queues cross processes and persist messages"
+        ],
+        [
+          "Promise queue",
+          "Consumer group",
+          "Consumers share work; failures are redelivered"
+        ],
+        [
+          "Retry with backoff",
+          "Dead-letter queue",
+          "Failed messages move to a separate queue for triage"
+        ],
+        [
+          "Debounce and throttle",
+          "Load leveling",
+          "Spreads bursts over available consumer capacity"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Learning path"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Run one path end to end",
+          "text": "Start RabbitMQ locally and publish and consume one message with the official example."
+        },
+        {
+          "title": "Learn three concepts",
+          "text": "Exchanges, queues, and acknowledgements; be able to draw a message from publish to ack."
+        },
+        {
+          "title": "Run a failure drill",
+          "text": "Kill the consumer and observe redelivery and dead-letter behavior."
+        }
+      ]
+    }
+  ],
+  "footer": "Study notes; conclusions hold for about six months, then re-evaluate at the new scale."
+}

@@ -1,0 +1,960 @@
+{
+  "lang": "en",
+  "title": "Component gallery",
+  "subtitle": "Every A2Page component in the current styles",
+  "description": "Every A2Page component in one render: headings, tables, charts, plots, formulas, diagrams, comparisons and more, from scaffold templates and theme tokens.",
+  "meta": [
+    {
+      "label": "Source",
+      "value": "assets/scaffold"
+    },
+    {
+      "label": "Styles",
+      "value": "themes/ + theme.css"
+    },
+    {
+      "label": "Components",
+      "value": "24 (5 landing-only)"
+    }
+  ],
+  "toc": {
+    "title": "Contents"
+  },
+  "blocks": [
+    {
+      "type": "text",
+      "lead": true,
+      "text": "This page runs the same render pipeline as a real page: tokens come from themes/, component styles from theme.css. Regenerate after changing a theme or template and this is the latest set of components and styles."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Content design cases"
+    },
+    {
+      "type": "card",
+      "title": "Three pages built from genre skeletons",
+      "text": "A research report, study notes, and a landing page, each through the full JSON → template pipeline; case pages use the default throughline theme, and the landing page also ships forest and blue variants.",
+      "links": [
+        {
+          "label": "Research report: log stack",
+          "href": "./case-research.html"
+        },
+        {
+          "label": "Study notes: B+ tree",
+          "href": "./case-study-notes.html"
+        },
+        {
+          "label": "Landing page: big sections (throughline)",
+          "href": "./case-landing.html"
+        },
+        {
+          "label": "Landing page: big sections (forest)",
+          "href": "./case-landing-forest.html"
+        },
+        {
+          "label": "Landing page: big sections (blue)",
+          "href": "./case-landing-blue.html"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "head": [
+        "Category",
+        "Component",
+        "Purpose"
+      ],
+      "rows": [
+        [
+          "Typography",
+          "heading / text / list",
+          "Headings, paragraphs (with optional notes), lists"
+        ],
+        [
+          "Structure",
+          "card / divider",
+          "Grouping and separation"
+        ],
+        [
+          "Data",
+          "table / stats / chart",
+          "Tables, key numbers, bar/line/pie charts"
+        ],
+        [
+          "Comparison",
+          "compare",
+          "Pros, cons and a verdict for 2–3 options; use table beyond 3"
+        ],
+        [
+          "Explanation",
+          "callout / code / image",
+          "Callouts, code blocks, inline images"
+        ],
+        [
+          "Formula",
+          "formula",
+          "Math, chemistry and physics formulas as build-time SVG"
+        ],
+        [
+          "Diagram",
+          "diagram",
+          "Mermaid flowcharts, sequence diagrams and more as build-time SVG"
+        ],
+        [
+          "Process",
+          "timeline / steps / todo",
+          "Timelines, steps, checklists"
+        ],
+        [
+          "Flow",
+          "flow",
+          "Stage cards side by side, with down arrows between rows"
+        ],
+        [
+          "Navigation",
+          "toc (page-level)",
+          "Collects headings automatically; scroll highlight; left rail on desktop, collapsible on mobile"
+        ],
+        [
+          "Landing",
+          "section / proof / quote / faq / cta",
+          "layout=landing only; section supports stack/split/flip/center, and split/flip need a weighted visual aside"
+        ]
+      ],
+      "caption": "Examples by category follow"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Typography and text"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "heading"
+    },
+    {
+      "type": "text",
+      "text": "The heading block, with level 2–6. The line above is an h3; h4–h6 examples follow."
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "text": "h4 · Level-four heading"
+    },
+    {
+      "type": "heading",
+      "level": 5,
+      "text": "h5 · Level-five heading"
+    },
+    {
+      "type": "heading",
+      "level": 6,
+      "text": "h6 · Level-six heading"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "text"
+    },
+    {
+      "type": "text",
+      "text": "A normal paragraph; line height and size come from the theme. All model text is escaped, so tags show as written: <b>no bold here</b>."
+    },
+    {
+      "type": "text",
+      "lead": true,
+      "text": "Lead paragraph: an introduction at the top of a page or section, slightly larger and softer in color."
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "text · notes"
+    },
+    {
+      "type": "text",
+      "text": "Notes attach to a paragraph: at desktop widths ≥1360px, underlined phrases get an explanation in the right margin; on narrower screens and in print, the same notes drop below the paragraph as quote blocks. Desktop notes align with the paragraph top; when the reference sits late in the paragraph the note reads far from its source, so keep note paragraphs short. A ref must match the body text exactly and occur once; omit ref for a whole-paragraph note, whose marker lands at the paragraph end.",
+      "notes": [
+        {
+          "ref": "≥1360px",
+          "text": "Same breakpoint as the table of contents; narrower screens switch to a note after the paragraph, never hidden.",
+          "source": "A2Page theme.css"
+        },
+        {
+          "ref": "occur once",
+          "text": "A build failure when the ref is missing, repeated, or its range overlaps; the error points at the field path."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "list"
+    },
+    {
+      "type": "list",
+      "items": [
+        "First unordered item",
+        "Second item, which can hold a longer explanation",
+        "Third item"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "First ordered step",
+        "Second step",
+        "Third step"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "table"
+    },
+    {
+      "type": "table",
+      "index": true,
+      "head": [
+        "#",
+        "Item",
+        "Status",
+        "Notes"
+      ],
+      "rows": [
+        [
+          "1",
+          "schema",
+          "Done",
+          "additionalProperties stays false"
+        ],
+        [
+          "2",
+          "templates",
+          "Done",
+          "Rendered from the component allowlist"
+        ],
+        [
+          "3",
+          "styles",
+          "In progress",
+          "Token changes only"
+        ]
+      ],
+      "caption": "Tables accept a caption and scroll horizontally on narrow screens; the index column narrows with index: true"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Blocks and callouts"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "card"
+    },
+    {
+      "type": "card",
+      "title": "Card title",
+      "text": "A card can hold text alone, or nest other blocks and links.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "Nested list",
+            "Nested paragraph below"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Nested paragraphs go through template escaping too."
+        }
+      ],
+      "links": [
+        {
+          "label": "Eta docs",
+          "href": "https://eta.js.org/"
+        },
+        {
+          "label": "JSON Schema",
+          "href": "https://json-schema.org/"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "callout"
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "info",
+      "text": "For extra explanation and background."
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "title": "warn",
+      "text": "For known risks and preconditions to watch."
+    },
+    {
+      "type": "callout",
+      "tone": "danger",
+      "title": "danger",
+      "text": "For errors, failures and irreversible actions."
+    },
+    {
+      "type": "callout",
+      "tone": "success",
+      "title": "success",
+      "text": "For conclusions and passing checks."
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "code"
+    },
+    {
+      "type": "code",
+      "filename": "render.sh",
+      "language": "bash",
+      "code": "# Writes page.html and page.json\nnode tools/render.mjs ./workspace\n\n# Set the output path; the JSON follows the same name\nnode tools/render.mjs ./workspace --out ./report.html"
+    },
+    {
+      "type": "code",
+      "filename": "blocks.ts",
+      "language": "typescript",
+      "code": "type Block = {type: string; text?: string};\n\nexport function countBlocks(blocks: Block[]): number {\n  return blocks.reduce((n, b) => n + (b.type ? 1 : 0), 0);\n}\n\nconst n = countBlocks([{type: \"heading\"}, {type: \"text\"}]);\nconsole.log(`${n} blocks`);"
+    },
+    {
+      "type": "code",
+      "filename": "main.go",
+      "language": "go",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc countBlocks(types []string) int {\n\treturn len(types)\n}\n\nfunc main() {\n\tfmt.Printf(\"%d blocks\\n\", countBlocks([]string{\"heading\", \"text\"}))\n}"
+    },
+    {
+      "type": "code",
+      "filename": "render.py",
+      "language": "python",
+      "code": "from pathlib import Path\nimport json\n\npage = json.loads(Path(\"data.json\").read_text(encoding=\"utf-8\"))\nblocks = [b for b in page[\"blocks\"] if \"type\" in b]\nprint(f\"{len(blocks)} blocks\")"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "image"
+    },
+    {
+      "type": "image",
+      "src": "sample.svg",
+      "alt": "Sample image: four bars of increasing height",
+      "caption": "Local images are inlined as base64 at render time; paths may not escape the workspace"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "divider"
+    },
+    {
+      "type": "text",
+      "text": "The rule above is a divider."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Formulas"
+    },
+    {
+      "type": "text",
+      "text": "The formula block's tex is typeset by MathJax into inline SVG at build time: the page carries no math fonts and loads no scripts, and it displays offline and in print. Use TeX for math, mhchem's \\ce{} for chemistry, and the built-in physics-style macros for physics."
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "formula · math"
+    },
+    {
+      "type": "formula",
+      "tex": "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}",
+      "caption": "Quadratic formula; add \\tag{1} in the TeX when you need a number"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "formula · chemistry"
+    },
+    {
+      "type": "formula",
+      "tex": "\\ce{2H2(g) + O2(g) -> 2H2O(l)} \\qquad \\Delta H = -571.6\\ \\pu{kJ/mol}",
+      "caption": "mhchem: \\ce{} writes reactions, \\pu{} writes units"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "formula · physics"
+    },
+    {
+      "type": "formula",
+      "tex": "\\dv{\\vb{p}}{t} = \\vb{F}, \\qquad \\bra{\\psi}\\hat{H}\\ket{\\psi} = E\\braket{\\psi|\\psi}",
+      "caption": "physics-style macros: \\vb, \\dv, \\bra, \\ket, \\braket"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Function plots"
+    },
+    {
+      "type": "text",
+      "text": "The plot block hands y=f(x) to gnuplot, which samples it into inline SVG at build time: axes, grid and curve colors become theme tokens, following light, dark and print automatically. The card has a title on the left and legend on the right in the top bar, and a description on the left of the bottom bar; the whole plot stays #fafafa/#0b0e14 (matching the title bar) so theme grounds never distort the colored lines. tex legends are typeset by MathJax and never cover the axes. chart draws discrete bars, lines and pies; plot draws continuous curves. The build machine needs gnuplot; without it the render fails with install instructions."
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "plot · damped oscillation"
+    },
+    {
+      "type": "plot",
+      "title": "Damped oscillation and envelope",
+      "caption": "axes: \"border\" draws the left and bottom axes; the default origin crosses at (0,0), shown in the next two examples",
+      "xmin": 0,
+      "xmax": 10,
+      "ymin": -1,
+      "ymax": 1,
+      "xlabel": "t",
+      "ylabel": "y",
+      "axes": "border",
+      "series": [
+        {
+          "expr": "exp(-0.3*x)*sin(2*x)",
+          "tex": "e^{-0.3t}\\sin(2t)"
+        },
+        {
+          "expr": "exp(-0.3*x)",
+          "label": "Envelope"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "plot · quadratic (secondary school)"
+    },
+    {
+      "type": "plot",
+      "title": "Quadratic graph",
+      "caption": "Opens upward, vertex (2, -1), roots x=1 and 3; a secondary-school function graph case",
+      "xmin": -1,
+      "xmax": 5,
+      "ymin": -2,
+      "ymax": 8,
+      "xlabel": "x",
+      "ylabel": "y",
+      "series": [
+        {
+          "expr": "x**2 - 4*x + 3",
+          "tex": "y = x^2 - 4x + 3"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "plot · Taylor expansion (university)"
+    },
+    {
+      "type": "plot",
+      "title": "sin x and its Taylor expansion",
+      "caption": "Cubic and quintic polynomials approximate sin x near x=0; error grows with |x|; a university calculus case",
+      "xmin": -6.283,
+      "xmax": 6.283,
+      "ymin": -2,
+      "ymax": 2,
+      "xlabel": "x",
+      "ylabel": "y",
+      "series": [
+        {
+          "expr": "sin(x)",
+          "tex": "\\sin x"
+        },
+        {
+          "expr": "x - x**3/6",
+          "tex": "x - \\frac{x^3}{6}"
+        },
+        {
+          "expr": "x - x**3/6 + x**5/120",
+          "tex": "x - \\frac{x^3}{6} + \\frac{x^5}{120}"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Circuits and textbook figures (TikZ)"
+    },
+    {
+      "type": "text",
+      "text": "The tikz block renders a TikZ body against a fixed preamble with circuitikz built in: circuit elements use to[...] directly, force and mechanics figures use relative coordinates, arrows and nodes, and springs use the coil decoration. The model writes the tikzpicture body only, never the preamble. The build machine needs latex, dvisvgm and circuitikz; complex field lines and computed geometry still use asy."
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "tikz · forces on an incline"
+    },
+    {
+      "type": "tikz",
+      "title": "Forces on an incline, with components",
+      "caption": "Incline angle θ=30°; weight mg points down, normal force N is perpendicular to the incline, friction f runs up the incline; dashed arrows are the two components of mg.",
+      "source": "\\coordinate (O) at (0,0);\n\\coordinate (T) at (30:5);\n\\coordinate (B) at ({5*cos(30)},0);\n\\draw (O)--(T)--(B)--cycle;\n\\coordinate (C) at ($(30:2.2)+(120:0.35)$);\n\\draw[rotate around={30:(C)}] ($(C)+(-0.3,-0.2)$) rectangle ($(C)+(0.3,0.2)$);\n\\draw[->] (C) -- ++(-90:1.6) node[below] {$mg$};\n\\draw[->] (C) -- ++(120:1.2) node[above left] {$N$};\n\\draw[->] (C) -- ++(30:1.2) node[above right] {$f$};\n\\draw[->,dashed] (C) -- ++(210:0.8) node[below left] {$mg\\sin\\theta$};\n\\draw[->,dashed] (C) -- ++(300:1.386) node[below right] {$mg\\cos\\theta$};\n\\draw[dashed] ($(C)+(210:0.8)$) -- ++(300:1.386);\n\\draw[dashed] ($(C)+(300:1.386)$) -- ++(210:0.8);\n\\draw (O) ++(0:1) arc (0:30:1);\n\\node at (15:1.25) {$\\theta$};"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "tikz · fixed pulley and rope"
+    },
+    {
+      "type": "tikz",
+      "title": "Fixed pulley and rope",
+      "caption": "One rope passes over a fixed pulley with m1 and m2 hanging from its ends; tension is the same throughout the rope, and both sides accelerate equally.",
+      "source": "\\draw[thick] (-1.5,5.5)--(1.5,5.5);\n\\draw (0,5.5)--(0,5.3);\n\\draw (0,4.8) circle (0.5);\n\\fill (0,4.8) circle (1.2pt);\n\\draw (0.5,4.8) arc (0:180:0.5);\n\\draw (-0.5,4.8)--(-0.5,3.7);\n\\draw (0.5,4.8)--(0.5,3.2);\n\\draw (-0.85,3.2) rectangle (-0.15,3.7);\n\\node at (-0.5,3.45) {$m_1$};\n\\draw (0.15,2.7) rectangle (0.85,3.2);\n\\node at (0.5,2.95) {$m_2$};"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "tikz · rope knot"
+    },
+    {
+      "type": "tikz",
+      "title": "Rope knot",
+      "caption": "Two ropes hang a block m symmetrically, each at angle θ from vertical; at the knot the combined tension balances the weight.",
+      "source": "\\draw[thick] (-2.5,5)--(2.5,5);\n\\draw (-2,5)--(0,3);\n\\draw (2,5)--(0,3);\n\\fill (0,3) circle (1.5pt);\n\\draw (0,3)--(0,2.2);\n\\draw (-0.4,1.7) rectangle (0.4,2.2);\n\\node at (0,1.95) {$m$};\n\\node[left] at (-1.05,4.05) {$T_1$};\n\\node[right] at (1.05,4.05) {$T_2$};\n\\draw (0,3) ++(90:0.8) arc (90:45:0.8);\n\\draw (0,3) ++(90:0.8) arc (90:135:0.8);\n\\node at ($(0,3)+(67:1.1)$) {$\\theta$};\n\\node at ($(0,3)+(113:1.1)$) {$\\theta$};"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "tikz · spring"
+    },
+    {
+      "type": "tikz",
+      "title": "Spring and block",
+      "caption": "A vertical spring k carries block m at its lower end; at rest the spring force balances weight, and the extension is set by mg/k.",
+      "source": "\\draw[thick] (-1,4)--(1,4);\n\\draw[decorate,decoration={coil,aspect=0.5,segment length=5pt,amplitude=6pt}] (0,4)--(0,2.6);\n\\draw (-0.4,2.1) rectangle (0.4,2.6);\n\\node at (0,2.35) {$m$};\n\\node[right] at (0.35,3.3) {$k$};"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "tikz · series, parallel and meters"
+    },
+    {
+      "type": "tikz",
+      "title": "Series, parallel and meters",
+      "caption": "Source E, switch S and R1 are in series; R2 and C are in parallel. The ammeter sits in the main circuit, and the voltmeter spans R2 and C.",
+      "source": "\\draw (0,0) to[battery1, l=$E$] (0,3)\n  to[switch, l=$S$] (2,3)\n  to[R=$R_1$] (4,3)\n  -- (9,3)\n  to[rmeter, t=A] (9,0)\n  -- (0,0);\n\\draw (5,3) to[R] (5,0);\n\\node[left] at (4.7,1.5) {$R_2$};\n\\draw (6.5,3) to[rmeter, t=V] (6.5,0);\n\\draw (7.5,3) to[C, l=$C$] (7.5,0);"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Vector figures (Asymptote)"
+    },
+    {
+      "type": "text",
+      "text": "The asy block's source is Asymptote code; at build time asy calls LaTeX for labels and dvisvgm for inline SVG: line, arrow and label positions are computed in code, default black maps to body ink, and light, dark and print follow automatically. It suits ray optics, electric and magnetic field lines, and computed trajectories; use plot for function curves and diagram for process structure. The build machine needs asy, latex and dvisvgm."
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "asy · convex lens imaging"
+    },
+    {
+      "type": "asy",
+      "title": "Convex lens imaging",
+      "caption": "Object distance u=1.5f, image distance v=3f; three special rays meet at an inverted image twice the size",
+      "source": "size(10cm, 0);\n// Thin lens: 1/f = 1/u + 1/v; image height = -h*v/u\nreal f = 2, u = 3, h = 1.2;\nreal v = 1/(1/f - 1/u);\npair O = (0,0), I = (v, -h*v/u);\nassert(abs(f*(I.y-h) + h*I.x) < 1e-6, \"parallel ray misses F'\");\ndraw((-6,0)--(6,0), gray);\n// Half-aperture 2.8 must cover the tallest incident ray at 2.4\ndraw(scale(0.12, 2.8)*unitcircle);\ndot((-f,0));\ndot((f,0));\nlabel(\"$F$\", (-f,-0.2), S);\nlabel(\"$F'$\", (f,-0.2), S);\ndraw((-u,0)--(-u,h), linewidth(1.2), Arrow);\nlabel(\"$h$\", (-u,h), W);\ndraw((-u,h)--(0,h)--I, Arrow);\ndraw((-u,h)--O--I, Arrow);\ndraw((-u,h)--(0,-h*v/u)--I, Arrow);\ndraw((v,0)--I, dashed);\nlabel(\"$h'$\", I, E);"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "asy · parallel-plate field"
+    },
+    {
+      "type": "asy",
+      "title": "Parallel-plate field",
+      "caption": "Left plate positive, right plate negative; the field between them is uniform, and field lines run from the positive to the negative plate",
+      "source": "size(8cm, 0);\ndraw((0,-2)--(0,2), linewidth(1.2));\ndraw((4,-2)--(4,2), linewidth(1.2));\nlabel(\"$+$\", (0,2.2), N);\nlabel(\"$-$\", (4,2.2), N);\nfor(real y = -1.5; y <= 1.5; y += 0.5)\n  draw((0,y)--(4,y), MidArrow);"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "asy · field around a straight wire"
+    },
+    {
+      "type": "asy",
+      "title": "Field around a straight wire",
+      "caption": "Current points out of the page; magnetic field lines are concentric circles around the wire, directed by the right-hand rule",
+      "source": "size(6cm, 0);\ndot((0,0));\nlabel(\"$I$\", 0.2*dir(-135), dir(-135));\nfor(int i = 1; i <= 3; ++i)\n  draw(scale(i)*unitcircle, Arrow(Relative(0.2)));"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "asy · exam problem: parallel-plate deflection (2019 National Paper II, Q24)"
+    },
+    {
+      "type": "asy",
+      "title": "Exam problem: parallel-plate deflection",
+      "caption": "Redrawn from 2019 National Paper II, Q24: P and Q at potential φ with G grounded; E points down between P and G, up between G and Q. Curve: shortest-plate L=2l trajectory from part (2).",
+      "source": "size(11cm, 0);\nreal h = 0.8, d = 4, l = 3;\nreal L = 2*l;\nassert(abs(-2*h*(L-l)/l + h*((L-l)/l)^2 + h) < 1e-9, \"exit is not h below G\");\n// Upper half: E points down; lower half: E points up; the particle is positive\nfor(real x = 0.8; x < L; x += 1.4) {\n  draw((x, d/2-0.15)--(x, 0.25), gray(0.55), Arrow);\n  draw((x, -d/2+0.15)--(x, -0.25), gray(0.55), Arrow);\n}\ndraw((0, d/2)--(L, d/2), linewidth(1.2));\ndraw((0, -d/2)--(L, -d/2), linewidth(1.2));\ndraw((0, 0)--(L, 0), dashed);\nlabel(\"$P$\", (-0.2, d/2), W);\nlabel(\"$G$\", (-0.2, 0), W);\nlabel(\"$Q$\", (-0.2, -d/2), W);\ndraw((-0.7, 0)--(-0.7, h), Arrows);\nlabel(\"$h$\", (-0.85, h/2), W);\ndraw((L+0.5, -d/2)--(L+0.5, d/2), Arrows);\nlabel(\"$d$\", (L+0.65, 0), E);\ndraw((-0.5, h)--(0.4, h), Arrow);\nlabel(\"$v_0$\", (-0.05, h+0.18), N);\ndot((0, h));\n// Shortest plate L=2l: the two parabola segments meet at G with zero vertical exit velocity\nguide top = (0, h);\nfor(int i = 1; i <= 60; ++i) {\n  real x = l*i/60;\n  top = top..(x, h - h*(x/l)^2);\n}\ndraw(top, linewidth(1.1), MidArrow);\nguide bottom = (l, 0);\nfor(int i = 1; i <= 60; ++i) {\n  real x = l + l*i/60;\n  bottom = bottom..(x, -2*h*(x-l)/l + h*((x-l)/l)^2);\n}\ndraw(bottom, linewidth(1.1), MidArrow);\ndot((L, -h));"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Diagrams (Mermaid)"
+    },
+    {
+      "type": "text",
+      "text": "The diagram block's source is Mermaid text, rendered by pele into inline SVG at build time. Colors come from theme tokens, following light, dark and print; runtime zoom, clickable links and external images are not supported."
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "diagram · flowchart"
+    },
+    {
+      "type": "diagram",
+      "source": "flowchart TD\n    A[User request] --> B{Schema validation}\n    B -->|Pass| C[Eta template render]\n    B -->|Fail| D[Error back to the model, with /blocks/3/type]\n    C --> E[Single-file HTML]\n    D --> A",
+      "caption": "flowchart: write full phrases in nodes; long labels wrap automatically"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "diagram · sequence"
+    },
+    {
+      "type": "diagram",
+      "source": "sequenceDiagram\n    participant M as Model\n    participant R as render.mjs\n    M->>R: page.json\n    R-->>M: validation error (/blocks/3/type)\n    M->>R: corrected page.json\n    R-->>M: page.html",
+      "caption": "sequence: give each participant an English id and a readable alias"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Data and charts"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "stats"
+    },
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Components",
+          "value": "24 (5 landing-only)"
+        },
+        {
+          "label": "External requests",
+          "value": "0"
+        },
+        {
+          "label": "Runtime JS",
+          "value": "0 KB",
+          "note": "This template ships no scripts"
+        },
+        {
+          "label": "Page size",
+          "value": "≈ 340 KB",
+          "note": "Every component plus inline images, formulas and figures"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "chart · bar"
+    },
+    {
+      "type": "chart",
+      "kind": "bar",
+      "title": "Bar chart",
+      "note": "Single series, 1–12 items, values ≥ 0",
+      "data": [
+        {
+          "label": "Jan",
+          "value": 12
+        },
+        {
+          "label": "Feb",
+          "value": 18
+        },
+        {
+          "label": "Mar",
+          "value": 9
+        },
+        {
+          "label": "Apr",
+          "value": 24
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "chart · line"
+    },
+    {
+      "type": "chart",
+      "kind": "line",
+      "title": "Line chart",
+      "note": "Good for trends, not for exact readings",
+      "data": [
+        {
+          "label": "Mon",
+          "value": 120
+        },
+        {
+          "label": "Tue",
+          "value": 180
+        },
+        {
+          "label": "Wed",
+          "value": 150
+        },
+        {
+          "label": "Thu",
+          "value": 210
+        },
+        {
+          "label": "Fri",
+          "value": 260
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "chart · pie"
+    },
+    {
+      "type": "chart",
+      "kind": "pie",
+      "title": "Pie chart",
+      "note": "No more than 8 categories",
+      "data": [
+        {
+          "label": "Templates",
+          "value": 40
+        },
+        {
+          "label": "Data",
+          "value": 30
+        },
+        {
+          "label": "Styles",
+          "value": 20
+        },
+        {
+          "label": "Validation",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Comparisons and flow"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "compare"
+    },
+    {
+      "type": "compare",
+      "title": "Build-time templates vs runtime rendering",
+      "options": [
+        {
+          "name": "Build-time template",
+          "summary": "The model emits JSON; the build renders it to HTML.",
+          "pros": [
+            "The output is only HTML and CSS",
+            "Structure stays fully controlled"
+          ],
+          "cons": [
+            "UI changes need another build"
+          ],
+          "bestFor": "Reports and static pages."
+        },
+        {
+          "name": "Runtime rendering",
+          "summary": "A renderer updates the page after it loads.",
+          "pros": [
+            "The interface can keep changing",
+            "One description reused across platforms"
+          ],
+          "cons": [
+            "Needs a resident renderer",
+            "Larger and more complex"
+          ],
+          "bestFor": "Cases where the interface keeps changing during a session."
+        }
+      ],
+      "verdict": "Choose build-time templates for static delivery; switch to runtime only when the interface must change at runtime."
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "timeline"
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "time": "10:00",
+          "title": "Produce data",
+          "text": "A model or script writes data.json."
+        },
+        {
+          "time": "10:05",
+          "title": "Validate and render",
+          "text": "One render.mjs command does both."
+        },
+        {
+          "time": "10:06",
+          "title": "Deliver",
+          "text": "Send a single HTML file."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "steps"
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Copy the scaffold",
+          "text": "Get the schema, templates and themes."
+        },
+        {
+          "title": "Trim the schema",
+          "text": "Keep only the components this page uses."
+        },
+        {
+          "title": "Produce and render",
+          "text": "The model writes data; render.mjs writes the page."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "todo"
+    },
+    {
+      "type": "text",
+      "text": "todo is a static checklist: items with done true get a check and strike-through, and the title row shows the completed count. No scripts or interaction, so it suits delivery or inspection items in a report."
+    },
+    {
+      "type": "todo",
+      "title": "Pre-delivery checks",
+      "items": [
+        {
+          "text": "Schema validation passes, exit code 0",
+          "done": true
+        },
+        {
+          "text": "External-link scan finds nothing",
+          "done": true
+        },
+        {
+          "text": "Check light, dark and phone widths"
+        },
+        {
+          "text": "Page size stays within budget",
+          "done": true
+        },
+        {
+          "text": "Run the copy through the anti-AI checklist"
+        }
+      ],
+      "caption": "todo: done items get a check and strike-through; the title row shows the completed count"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "flow"
+    },
+    {
+      "type": "text",
+      "text": "flow draws each stage as a tinted card: 1–4 cards side by side per row, down arrows between rows, and single-card rows centered. Card tints cycle through the chart palette in order."
+    },
+    {
+      "type": "flow",
+      "title": "Build pipeline from JSON to page",
+      "rows": [
+        [
+          {
+            "title": "Produce data",
+            "points": [
+              "The model writes data.json"
+            ]
+          }
+        ],
+        [
+          {
+            "title": "Validate",
+            "points": [
+              "AJV + schema"
+            ]
+          },
+          {
+            "title": "Build-time render",
+            "points": [
+              "MathJax",
+              "pele",
+              "highlight.js"
+            ]
+          }
+        ],
+        [
+          {
+            "title": "Inline",
+            "points": [
+              "CSS",
+              "images",
+              "SVG"
+            ]
+          },
+          {
+            "title": "Self-check",
+            "points": [
+              "External-link scan",
+              "Size and block count"
+            ]
+          }
+        ],
+        [
+          {
+            "title": "Single-file delivery",
+            "points": [
+              "page.html + page.json"
+            ]
+          }
+        ]
+      ],
+      "caption": "flow: 1–4 cards per row with arrows between rows; single-card rows center their text"
+    }
+  ],
+  "footer": "Generated from the assets/scaffold templates and theme tokens; after style changes, regenerate with the command in SKILL.md."
+}

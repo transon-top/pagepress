@@ -1,0 +1,201 @@
+/* theme-blue — clear sea / pixels: sky-blue paper, white panels, ink-hard
+   edges and offset hard shadows, monospace headings, and pixel blocks drawn
+   with repeating gradients for bars and sea texture. Dark is the night-sea
+   scheme (#0a1830 / #6fb8ff); light mirrors it, with body text and links
+   holding ≥ 4.5:1 on blue. The chart palette rotates the shared seven-color
+   baseline, starting with blue. System font stacks only (PingFang SC /
+   SF Mono); no CDN. */
+:root {
+  color-scheme: light;
+  --bg: #8fc8f7;
+  --surface: #ffffff;
+  --text: #101b2b;
+  --muted: #29415c;
+  --line: #b4d6f2;
+  --frame: #101b2b;
+  --frame-w: 2px;
+  --accent: #16488f;
+  --accent-soft: #d9e9ff;
+  --info: #1d5fb4;
+  --warn: #8a5a00;
+  --danger: #b23b2a;
+  --ok: #1f7a57;
+  --tint-info: #e3f1ff;
+  --tint-warn: #f7ebd2;
+  --tint-danger: #f7e1dc;
+  --tint-ok: #dff1e8;
+  --chart-1: #16488f;
+  --chart-2: #0f7285;
+  --chart-3: #2f6b4f;
+  --chart-4: #9c7a00;
+  --chart-5: #c9641a;
+  --chart-6: #7a3fa0;
+  --font: "PingFang SC", "Hiragino Sans GB", system-ui, -apple-system, "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  --font-display: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang SC", monospace;
+  --mono: "SF Mono", Menlo, Consolas, "PingFang SC", monospace;
+  --radius: 10px;
+  --maxw: 860px;
+  --px-shadow: #101b2b;
+  --px-title-ink: #06101e;
+  --px-sea-1: #2f8fd0;
+  --px-sea-2: #1c6fb0;
+}
+
+/* Screen-only: print always uses the light palette, so dark tokens never
+   reach paper. */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0a1830;
+    --surface: #0f223c;
+    --text: #eaf4ff;
+    --muted: #b5cce3;
+    --line: #25446a;
+    --frame: #a9c8e6;
+    --accent: #6fb8ff;
+    --accent-soft: #17395c;
+    --info: #8fc8f7;
+    --warn: #f0c066;
+    --danger: #f08c7c;
+    --ok: #74d6a6;
+    --tint-info: #173352;
+    --tint-warn: #362814;
+    --tint-danger: #3a201c;
+    --tint-ok: #143226;
+    --chart-1: #93b8ff;
+    --chart-2: #6fe0f0;
+    --chart-3: #8ed8a8;
+    --chart-4: #ead66e;
+    --chart-5: #f2a45c;
+    --chart-6: #d8b6f5;
+    --px-shadow: #2e5a87;
+    --px-title-ink: #2e5a87;
+    --px-sea-1: #0e4570;
+    --px-sea-2: #0a3456;
+  }
+}
+
+@media screen {
+  /* Pixel type: bold monospace headings; the main title is white with an ink
+     stroke and an offset hard shadow, like a pixel-game cover. */
+  .layout h1 {
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: #ffffff;
+    -webkit-text-stroke: 2px var(--px-title-ink);
+    paint-order: stroke fill;
+    text-shadow: 4px 4px 0 var(--px-title-ink);
+  }
+  .page > h2 {
+    font-weight: 800;
+    letter-spacing: 0.01em;
+  }
+  .layout .card-title {
+    font-weight: 700;
+  }
+
+  /* Close the page header with a pixel sea strip like the reference footer:
+     two blues alternating with no gaps. */
+  .page-head {
+    position: relative;
+    padding-bottom: 24px;
+    border-bottom: 0;
+  }
+  .page-head::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 6px;
+    background: repeating-linear-gradient(90deg, var(--px-sea-1) 0 14px, var(--px-sea-2) 14px 28px);
+    pointer-events: none;
+  }
+
+  /* Framed blocks share an ink edge and an offset hard shadow; the 28px gap
+     leaves room for the shadow without pressing on the next block. Image and
+     diagram captions sit outside the frame, so the shadow must land on the
+     real frame (img, diagram-scroll) or a stray square shadow halos the
+     caption. */
+  :is(.card, .table-wrap, .code, .callout, .chart-figure, .plot, .asy, .tikz, .flow, .compare-option, .stats > div),
+  .image img,
+  .diagram-scroll {
+    box-shadow: 4px 4px 0 var(--px-shadow);
+  }
+
+  /* Section rules: page-level dividers reuse the pixel sea; finer rules switch
+     to ink so they stay visible on pale blue. */
+  hr {
+    border-top-color: var(--frame);
+  }
+  .page > hr {
+    height: 6px;
+    margin: 44px 0;
+    border: 0;
+    background: repeating-linear-gradient(90deg, var(--px-sea-1) 0 14px, var(--px-sea-2) 14px 28px);
+  }
+
+  /* Footer sea: the reference footer pattern — an ink top edge capped with a
+     pixel wave. */
+  .page-foot {
+    position: relative;
+    padding-top: 30px;
+    border-top: 3px solid var(--frame);
+  }
+  .page-foot::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: repeating-linear-gradient(90deg, var(--px-sea-1) 0 14px, var(--px-sea-2) 14px 28px);
+    pointer-events: none;
+  }
+
+  /* TOC highlight becomes a small card: pale-blue ground, 1px ink border,
+     2px offset hard shadow, no left rule. Use outline rather than an inset
+     shadow: a 2px transparent left border squeezes an inset shadow narrower
+     on the left, while outline follows the border box with even sides. The
+     TOC scroll container clips the rightward shadow, so leave 3px of room. */
+  .toc-scroll .toc ol {
+    padding-right: 3px;
+  }
+  .toc ol a.is-active {
+    background: var(--accent-soft);
+    border-color: transparent;
+    border-radius: var(--radius);
+    outline: 1px solid var(--frame);
+    outline-offset: -1px;
+    box-shadow: 2px 2px 0 var(--px-shadow);
+    color: var(--accent);
+  }
+  /* Restore the focus ring for keyboard focus; the accent ring in the TOC
+     still sits above the 1px ink border. */
+  .toc ol a.is-active:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+
+  /* The mobile drawer follows the page ground instead of surface; the scroll
+     fades use the same ground. The right border becomes a divider matching the
+     header and footer: a 6px pixel-sea vertical strip. theme.css appends its
+     .toc-drawer later, so this needs an extra selector level to win. */
+  body .toc-drawer {
+    border-right: 0;
+    background-color: var(--bg);
+    background-image: repeating-linear-gradient(180deg, var(--px-sea-1) 0 14px, var(--px-sea-2) 14px 28px);
+    background-size: 6px 100%;
+    background-position: right top;
+    background-repeat: no-repeat;
+  }
+  body .toc-drawer .toc-inner {
+    --toc-fade: var(--bg);
+  }
+  /* Top and bottom scroll fades cover only the list, leaving the 6px sea
+     divider on the right uncut. */
+  body .toc-drawer .toc-inner::before,
+  body .toc-drawer .toc-inner::after {
+    right: 6px;
+  }
+}

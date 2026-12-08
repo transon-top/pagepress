@@ -1,0 +1,13 @@
+<% if (it.block.noteList) { %>
+<div class="annot">
+<p<% if (it.block.lead) { %> class="lead"<% } %>><% for (const part of it.block.parts) { %><% if (part.note) { %><% if (part.text) { %><span class="annot-ref"><%= part.text %></span><% } %><sup class="annot-mark" id="<%= part.refId %>"><a href="#<%= part.id %>" role="doc-noteref" aria-label="Note <%= part.number %>"><%= part.number %></a></sup><% } else { %><%= part.text %><% } %><% } %></p>
+<aside class="annot-notes" aria-label="Notes">
+<% for (const note of it.block.noteList) { %><div class="annot-note" id="<%= note.id %>" role="doc-footnote">
+<p><span class="annot-no"><%= note.number %></span><%= note.text %><a class="annot-back" href="#<%= note.refId %>" role="doc-backlink" aria-label="Back to reference <%= note.number %>">↩</a></p>
+<% if (note.source) { %><p class="annot-source">Source: <%= note.source %></p>
+<% } %></div>
+<% } %></aside>
+</div>
+<% } else if (it.block.lead) { %><p class="lead"><%= it.block.text %></p>
+<% } else { %><p><%= it.block.text %></p>
+<% } %>
