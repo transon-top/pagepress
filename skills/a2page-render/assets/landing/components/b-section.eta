@@ -11,11 +11,11 @@
 <% } %></div>
 <% } %>
 <div class="sec-body">
-<%~ include('blocks', {blocks: it.block.blocks}) %>
+<%~ include('blocks', {blocks: it.block.blocks, page: it.page}) %>
 </div>
 </div>
 <% if (it.block.aside) { %><div class="sec-aside">
-<%~ include('blocks', {blocks: [it.block.aside]}) %>
+<%~ include('blocks', {blocks: [it.block.aside], page: it.page}) %>
 </div>
 <% } %></div>
 </section>

@@ -61,8 +61,10 @@ Write the key fields per this table:
 | `description` | Required, schema 40–160 characters; rendered as meta description and og:description |
 | `layout` | Optional (default report page). Landing pages set `"landing"`, enabling the big-section shell and landing-only blocks; report pages using it are rejected by the schema |
 | `header` | `layout: "landing"` only, optional: `brand` required; `logo`, `logoOnly`, `href`, `nav` (≤4 in-page links), `cta` optional; renders as a sticky header styled by the theme |
-| `hero` | `layout: "landing"` only, required: `cta` (the single primary button), `secondary` (optional text link), `proof`, `width`, `media` |
-| `subtitle` | Required on landing pages, rendered under the h1; optional on report pages |
+| `splash` | `layout: "landing"` only, optional boolean: brand-homepage style with no hero or subtitle; the first section fills the viewport and its title is screen-reader-only |
+| `hero` | `layout: "landing"` only, required unless `splash` is true: `cta` (the single primary button), `secondary` (optional text link), `proof`, `width`, `media` |
+| `subtitle` | Required on landing pages unless `splash` is true, rendered under the h1; optional on report pages |
+| `seo` | Optional on landing pages: `canonical`, `ogImage`, `ogImageAlt`, `ogImageWidth`, `ogImageHeight`, `ogLocale`, `twitterDescription`, `jsonLd`; omit it for local files |
 | `meta` | Optional, ≤6 `{label, value}` pairs; `label` names the field (date, team, classification), `value` gives the value; stacked as label/value rows under the title. Landing pages do not render meta |
 | `lang` | English pages may omit it (defaults to `en`); other languages must set it, e.g. `fr`, `zh-CN`, `zh-TW` |
 | `siteName` | Optional, og:site_name; defaults to `labs.ggbun.com` |
@@ -142,12 +144,13 @@ These blocks do not belong to report pages; the schema's `LandingBlock` allows t
 | `quote` | `text`, `author`, `role`, `source` | Customer quote; `source` is `{label, href}`; omit it without a real source |
 | `faq` | `title`, `lead`, `items`: `q` / `a` | Objections, 4–6 items |
 | `cta` | `title`, `text`, `action`, `note` | Closing action, exactly one and the final block |
+| `project` | `kicker`, `name`, `tagline`, `lead`, `inlineCode`, `points`, `meta`, `actions`, `shots` | One side project: copy left, screenshots right; `actions` are `{label, href, style: "btn"｜"link"}`, `shots` are image blocks, 1–3. Splash pages only in practice |
 | Page `header` | `brand`, `logo`, `logoOnly`, `href`, `nav`, `cta` | Optional header. `logo` is an optional brand mark, inlined per image rules and also used as the favicon; omit it to use the theme logo. `logoOnly: true` shows the mark alone, with `brand` as the accessible name (requires `logo`). Hidden in print |
 | Page `hero` | `cta`, `secondary`, `proof`, `width`, `media` | First screen; `cta` is the single primary button, `secondary` an optional text link; centered without `media`, text left / visual right with it |
 
 `width` ranges 640–1600 and defaults to 1120; it sets the section content width, with 24px added on each side for the rails. Use one width across the page so the rails stay continuous. Fields and beats are in `references/genres/landing.md`.
 
-For a brand visual, use a `section` with `"layout": "center"` holding one `image`, omitting `title`/`lead`; it is not a separate page mode, and the page remains a regular landing page.
+For a brand visual, use a `section` with `"layout": "center"` holding one `image`, omitting `title`/`lead`; on a regular landing page it remains one section among the beats. A page that is only a wordmark plus destinations sets `"splash": true` instead (no hero/subtitle, screen-reader-only title).
 
 `footer` accepts a string or `{ "text": "© 2026 Brand. All rights reserved.", "links": [{"label": "Contact · Transon", "href": "mailto:…"}], "note": "Company No. …-1" }`; the structured form stacks a centered copyright line, link row, and small note, suited to copyright, contact details, and registration numbers.
 

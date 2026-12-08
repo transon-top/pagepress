@@ -1,16 +1,27 @@
 <!doctype html>
-<html lang="<%= it.page.lang || 'en' %>" data-print-title="<%= it.page.title %>" data-print-date="<%= it.printDate %>">
+<html lang="<%= it.page.lang || 'en' %>" data-print-title="<%= it.page.splash && it.page.header ? it.page.header.brand : it.page.title %>" data-print-date="<%= it.printDate %>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><%= it.page.title %></title>
 <% if (it.page.description) { %><meta name="description" content="<%= it.page.description %>">
 <meta property="og:description" content="<%= it.page.description %>">
-<% } %><meta property="og:type" content="article">
+<% } %><meta property="og:type" content="<%= it.page.splash ? 'website' : 'article' %>">
 <meta property="og:title" content="<%= it.page.title %>">
 <meta property="og:site_name" content="<%= it.page.siteName || 'labs.ggbun.com' %>">
-<meta name="twitter:card" content="summary">
-<meta name="html-created" content="<%= it.created %>">
+<% if (it.page.seo?.canonical) { %><link rel="canonical" href="<%= it.page.seo.canonical %>">
+<meta property="og:url" content="<%= it.page.seo.canonical %>">
+<% } %><% if (it.page.seo?.ogLocale) { %><meta property="og:locale" content="<%= it.page.seo.ogLocale %>">
+<% } %><% if (it.page.seo?.ogImage) { %><meta property="og:image" content="<%= it.page.seo.ogImage %>">
+<% if (it.page.seo.ogImageWidth) { %><meta property="og:image:width" content="<%= it.page.seo.ogImageWidth %>">
+<% } %><% if (it.page.seo.ogImageHeight) { %><meta property="og:image:height" content="<%= it.page.seo.ogImageHeight %>">
+<% } %><% if (it.page.seo.ogImageAlt) { %><meta property="og:image:alt" content="<%= it.page.seo.ogImageAlt %>">
+<% } %><% } %><meta name="twitter:card" content="<%= it.page.seo?.ogImage ? 'summary_large_image' : 'summary' %>">
+<meta name="twitter:title" content="<%= it.page.title %>">
+<% if (it.page.description) { %><meta name="twitter:description" content="<%= it.page.seo?.twitterDescription || it.page.description %>">
+<% } %><% if (it.page.seo?.ogImage) { %><meta name="twitter:image" content="<%= it.page.seo.ogImage %>">
+<% } %><% if (it.page.seo?.jsonLd) { %><script type="application/ld+json"><%~ JSON.stringify(it.page.seo.jsonLd).replace(/</g, '\\u003c') %></script>
+<% } %><meta name="html-created" content="<%= it.created %>">
 <meta name="html-updated" content="<%= it.buildDate %>">
 <meta name="content-hash" content="<%= it.dataHash %>">
 <link rel="icon" href="<%= it.favicon %>">
@@ -18,18 +29,22 @@
 </head>
 <body>
 <%
+  const splash = !!it.page.splash
   const contentWidth = (it.page.hero && it.page.hero.width) || (it.page.blocks[0] && it.page.blocks[0].width) || 1120
-%><main class="layout layout-landing" style="--landing-content: <%= contentWidth %>px">
+  const external = (href) => /^(https?:|mailto:)/.test(href)
+  const newTab = (href) => splash && external(href) ? ' target="_blank" rel="noopener"' : ''
+%><main class="layout layout-landing<%= splash ? ' layout-splash' : '' %>" style="--landing-content: <%= contentWidth %>px">
 <% if (it.page.header) { %><header class="site-head">
 <div class="site-head-inner">
-<a class="site-brand" href="<%= it.page.header.href || '#page-title' %>"<% if (it.page.header.logoOnly) { %> aria-label="<%= it.page.header.brand %>"<% } %>><span class="site-logo" aria-hidden="true"><% if (it.page.header.logo) { %><img src="<%= it.page.header.logo %>" alt=""><% } else { %><%~ include('logo', {theme: it.theme}) %><% } %></span><% if (!it.page.header.logoOnly) { %><span><%= it.page.header.brand %></span><% } %></a>
+<a class="site-brand" href="<%= it.page.header.href || '#page-title' %>"<% if (it.page.header.logoOnly) { %> aria-label="<%= it.page.header.brand %>"<% } %><%~ newTab(it.page.header.href || '#page-title') %>><span class="site-logo" aria-hidden="true"><% if (it.page.header.logo) { %><img src="<%= it.page.header.logo %>" alt=""><% } else { %><%~ include('logo', {theme: it.theme}) %><% } %></span><% if (!it.page.header.logoOnly) { %><span><%= it.page.header.brand %></span><% } %></a>
 <% if (it.page.header.nav) { %><nav class="site-nav">
-<% for (const item of it.page.header.nav) { %><a href="<%= item.href %>"><%= item.label %></a>
+<% for (const item of it.page.header.nav) { %><a href="<%= item.href %>"<%~ newTab(item.href) %>><%= item.label %></a>
 <% } %></nav>
-<% } %><% if (it.page.header.cta) { %><a class="site-head-cta" href="<%= it.page.header.cta.href %>"><%= it.page.header.cta.label %></a>
+<% } %><% if (it.page.header.cta) { %><a class="site-head-cta" href="<%= it.page.header.cta.href %>"<%~ newTab(it.page.header.cta.href) %>><%= it.page.header.cta.label %></a>
 <% } %></div>
 </header>
-<% } %><% if (it.page.hero) { %><%
+<% } %><% if (splash) { %><h1 class="sr-only" id="page-title"><%= it.page.header ? it.page.header.brand : it.page.title %></h1>
+<% } else if (it.page.hero) { %><%
   const heroMedia = it.page.hero.media
   const heroClass = heroMedia ? 'sec sec-hero hero-split' : 'sec sec-hero hero-center'
 %><header class="<%= heroClass %>" style="--sec-content: <%= it.page.hero.width || 1120 %>px">
@@ -44,17 +59,17 @@
 <% if (it.page.hero.proof) { %><p class="hero-proof"><%= it.page.hero.proof %></p>
 <% } %></div>
 <% if (heroMedia) { %><div class="hero-media">
-<%~ include('blocks', {blocks: [heroMedia]}) %>
+<%~ include('blocks', {blocks: [heroMedia], page: it.page}) %>
 </div>
 <% } %></div>
 </header>
-<% } %><%~ include('blocks', {blocks: it.page.blocks}) %>
+<% } %><%~ include('blocks', {blocks: it.page.blocks, page: it.page}) %>
 <% if (it.page.footer) { %><footer class="sec sec-foot" style="--sec-content: <%= contentWidth %>px">
 <div class="sec-inner">
 <% if (typeof it.page.footer === 'string') { %><p class="page-foot"><%= it.page.footer %></p>
 <% } else { %><div class="page-foot-stack">
 <p><%= it.page.footer.text %></p>
-<% if (it.page.footer.links) { %><p class="page-foot-links"><% for (let i = 0; i < it.page.footer.links.length; i++) { %><a href="<%= it.page.footer.links[i].href %>"><%= it.page.footer.links[i].label %></a><% if (i < it.page.footer.links.length - 1) { %><span aria-hidden="true"> · </span><% } %><% } %></p>
+<% if (it.page.footer.links) { %><p class="page-foot-links"><% for (let i = 0; i < it.page.footer.links.length; i++) { %><a href="<%= it.page.footer.links[i].href %>"<%~ newTab(it.page.footer.links[i].href) %>><%= it.page.footer.links[i].label %></a><% if (i < it.page.footer.links.length - 1) { %><span aria-hidden="true"> · </span><% } %><% } %></p>
 <% } %><% if (it.page.footer.note) { %><p class="page-foot-note"><%= it.page.footer.note %></p>
 <% } %></div>
 <% } %></div>

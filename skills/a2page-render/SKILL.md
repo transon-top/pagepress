@@ -74,7 +74,7 @@ Three base themes: `theme-throughline` (default) also changes the layout — fra
 
 ## Landing pages
 
-With `layout: "landing"`, the renderer automatically switches to `${CLAUDE_SKILL_DIR}/../a2page/contracts/landing.schema.json`, appends `assets/landing/landing.css`, and loads landing templates from `assets/landing/components/`; the report-page schema, templates, and output carry no landing content. Landing pages reuse theme tokens; section frames, hero, CTA, header skeleton, and rails come from that stylesheet, while header appearance (rules, rounded pixel card, translucent blur) lives in the landing theme files. Generic block templates still come from `assets/scaffold/components/`; the renderer preloads both template directories, and includes resolve across them.
+With `layout: "landing"`, the renderer automatically switches to `${CLAUDE_SKILL_DIR}/../a2page/contracts/landing.schema.json`, appends `assets/landing/landing.css`, and loads landing templates from `assets/landing/components/`; the report-page schema, templates, and output carry no landing content. A page with `"splash": true` additionally appends `assets/landing/splash.css`, skips the hero, and may use the `project` block (`b-project.eta`). Landing pages reuse theme tokens; section frames, hero, CTA, header skeleton, and rails come from that stylesheet, while header appearance (rules, rounded pixel card, translucent blur) lives in the landing theme files. Generic block templates still come from `assets/scaffold/components/`; the renderer preloads both template directories, and includes resolve across them.
 
 ## Completion checks
 

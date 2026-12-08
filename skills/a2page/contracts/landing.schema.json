@@ -5,9 +5,14 @@
   "description": "A landing page: hero + big framed sections. Landing blocks are not accepted by the report schema, and this schema shares only the generic Block/Link/Label definitions from page.schema.json.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["layout", "title", "description", "subtitle", "hero", "blocks"],
+  "required": ["layout", "title", "description", "blocks"],
   "properties": {
     "layout": {"const": "landing"},
+    "splash": {
+      "type": "boolean",
+      "default": false,
+      "description": "Brand splash style: no hero, a screen-reader-only title, and a viewport-filling first section. Cannot be combined with hero or subtitle."
+    },
     "lang": {"type": "string", "maxLength": 12, "default": "en"},
     "title": {"type": "string", "minLength": 1, "maxLength": 60},
     "subtitle": {"type": "string", "minLength": 1, "maxLength": 200},
@@ -17,6 +22,7 @@
       "maxLength": 60,
       "description": "og:site_name for pages published on another host. Defaults to labs.ggbun.com."
     },
+    "seo": {"$ref": "#/$defs/Seo"},
     "header": {"$ref": "#/$defs/SiteHeader"},
     "hero": {"$ref": "#/$defs/Hero"},
     "blocks": {
@@ -47,6 +53,13 @@
       ]
     }
   },
+  "allOf": [
+    {
+      "if": {"properties": {"splash": {"const": true}}, "required": ["splash"]},
+      "then": {"not": {"anyOf": [{"required": ["hero"]}, {"required": ["subtitle"]}]}},
+      "else": {"required": ["subtitle", "hero"]}
+    }
+  ],
   "$defs": {
     "ShortText": {"$ref": "https://raw.githubusercontent.com/transon-top/pagepress/main/skills/a2page/contracts/page.schema.json#/$defs/ShortText"},
     "Label": {"$ref": "https://raw.githubusercontent.com/transon-top/pagepress/main/skills/a2page/contracts/page.schema.json#/$defs/Label"},
@@ -119,6 +132,7 @@
         {"$ref": "#/$defs/LogosBlock"},
         {"$ref": "#/$defs/QuoteBlock"},
         {"$ref": "#/$defs/FaqBlock"},
+        {"$ref": "#/$defs/ProjectBlock"},
         {"$ref": "#/$defs/CtaBlock"}
       ]
     },
@@ -257,6 +271,69 @@
             }
           }
         }
+      }
+    },
+    "ProjectBlock": {
+      "type": "object",
+      "description": "One open-source or side project: reading column left, phone screenshots right. Splash pages only in practice; the template reuses the splash stylesheet.",
+      "additionalProperties": false,
+      "required": ["type", "name"],
+      "properties": {
+        "type": {"const": "project"},
+        "id": {"$ref": "#/$defs/AnchorId"},
+        "width": {"$ref": "#/$defs/LandingWidth"},
+        "kicker": {"$ref": "#/$defs/ShortText"},
+        "name": {"$ref": "#/$defs/Label"},
+        "tagline": {"$ref": "#/$defs/ShortText"},
+        "lead": {"$ref": "https://raw.githubusercontent.com/transon-top/pagepress/main/skills/a2page/contracts/page.schema.json#/$defs/Text"},
+        "inlineCode": {
+          "type": "array",
+          "description": "Exact phrases in lead that render as inline code. Each phrase must occur in lead; only the first occurrence is marked.",
+          "items": {"type": "string", "minLength": 1, "maxLength": 80},
+          "maxItems": 4
+        },
+        "points": {
+          "type": "array",
+          "items": {"$ref": "https://raw.githubusercontent.com/transon-top/pagepress/main/skills/a2page/contracts/page.schema.json#/$defs/Cell"},
+          "maxItems": 8
+        },
+        "meta": {"type": "string", "maxLength": 120},
+        "actions": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/ProjectAction"},
+          "maxItems": 4
+        },
+        "shots": {
+          "type": "array",
+          "items": {"$ref": "https://raw.githubusercontent.com/transon-top/pagepress/main/skills/a2page/contracts/page.schema.json#/$defs/ImageBlock"},
+          "minItems": 1,
+          "maxItems": 3
+        }
+      }
+    },
+    "ProjectAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "href"],
+      "properties": {
+        "label": {"$ref": "#/$defs/Label"},
+        "href": {"$ref": "#/$defs/Href"},
+        "style": {"enum": ["btn", "link"], "default": "btn"}
+      }
+    },
+    "Seo": {
+      "type": "object",
+      "description": "Optional indexing metadata for pages published on a known URL. Omit it for local files.",
+      "additionalProperties": false,
+      "properties": {
+        "canonical": {"$ref": "#/$defs/Href"},
+        "ogImage": {"type": "string", "minLength": 1, "maxLength": 2000, "pattern": "^(https?://|/)"},
+        "ogImageAlt": {"$ref": "#/$defs/Label"},
+        "ogImageWidth": {"type": "integer", "minimum": 1},
+        "ogImageHeight": {"type": "integer", "minimum": 1},
+        "ogLocale": {"type": "string", "maxLength": 20},
+        "twitterDescription": {"type": "string", "maxLength": 200},
+        "jsonLd": {"type": "object"}
       }
     },
     "CtaBlock": {

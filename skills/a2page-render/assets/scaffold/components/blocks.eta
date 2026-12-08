@@ -1,2 +1,2 @@
-<% for (const block of it.blocks) { %><%~ include('b-' + block.type, {block: block}) %>
+<% for (const block of it.blocks) { %><%~ include('b-' + block.type, {block: block, page: it.page}) %>
 <% } %>

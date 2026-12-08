@@ -21,6 +21,7 @@ A landing page is assembled from big sections, each carrying its own width and v
 | `proof` | Evidence strip, exactly 3 items | `items`: `label` / `value` / `note` |
 | `logos` | Customer logo wall, 2–8 marks | `title` (optional), `items`: `src` / `alt`; images inline per image rules |
 | `section` | One claim per section | `title`, `lead`, `width`, `layout`, `aside`, `blocks` (generic blocks) |
+| `project` | One open-source or side project: copy left, screenshots right | `kicker`, `name`, `tagline`, `lead`, `inlineCode`, `points`, `meta`, `actions`, `shots` |
 | `quote` | Customer quote | `text`, `author`, `role`, `source` |
 | `faq` | Objections, 4–6 items | `title`, `lead`, `items`: `q` / `a` |
 | `cta` | Closing action, exactly one | `title`, `text`, `action`, `note` |
@@ -34,6 +35,12 @@ A landing page is assembled from big sections, each carrying its own width and v
 `footer` accepts a string or `{ "text": "© 2026 Brand. All rights reserved.", "links": [{"label": "Contact · Transon", "href": "mailto:…"}], "note": "Company No. …-1" }`. `text` is the copyright line, `links` use allowlisted protocols (`mailto:` works), and `note` is the small print below; the structured footer stacks centered rows, suited to copyright, contact details, and registration numbers.
 
 A brand visual is not a separate page mode: use a `section` with `"layout": "center"` holding one `image`, omitting `title` / `lead`, up to 760px wide on desktop. It remains one section of a regular landing page, still surrounded by hero, proof, and cta.
+
+## Splash style
+
+`"splash": true` turns the landing page into a brand homepage: no hero and no subtitle (the schema rejects both), the title becomes a screen-reader-only h1, and the first `section` fills the viewport below the header, centring its image (usually the wordmark). The header shows the brand mark, and the page closes with one `cta`; a `project` block may follow it to showcase open-source work.
+
+Splash pages skip the hero/proof/balance beats and the "cta must be last" rule: they are a signpost page, not a promise-proof funnel. Keep the off-site link count low and let the mark carry the first screen. All off-site links on a splash page open in a new tab automatically; in-page anchors stay in the same tab.
 
 ## Beat table
 

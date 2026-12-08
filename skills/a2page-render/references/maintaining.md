@@ -33,6 +33,9 @@ node <skill dir>/tools/render.mjs <skill dir>/assets/scaffold \
 node <skill dir>/tools/render.mjs \
   --data <skill dir>/assets/landing/sample.json \
   --out <skill dir>/assets/gallery/case-landing.html
+node <skill dir>/tools/render.mjs \
+  --data <skill dir>/assets/landing/sample-splash.json \
+  --out <skill dir>/assets/gallery/case-splash.html
 for theme in theme-forest theme-blue; do
   node <skill dir>/tools/render.mjs \
     --data <skill dir>/assets/landing/sample.json \

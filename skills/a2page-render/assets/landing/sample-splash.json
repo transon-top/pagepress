@@ -1,0 +1,106 @@
+{
+  "layout": "landing",
+  "splash": true,
+  "lang": "en",
+  "title": "A2Page — one JSON in, one finished page out",
+  "description": "A splash landing demo for A2Page: mark, one action, and a project showcase with phone screenshots. One file, no runtime dependencies.",
+  "header": {
+    "brand": "A2Page",
+    "logo": "logos/sample-mark.svg",
+    "logoOnly": true,
+    "nav": [
+      {
+        "label": "Project",
+        "href": "#work"
+      },
+      {
+        "label": "Start",
+        "href": "#start"
+      }
+    ],
+    "cta": {
+      "label": "Get the skill",
+      "href": "#start"
+    }
+  },
+  "blocks": [
+    {
+      "type": "section",
+      "width": 1120,
+      "layout": "center",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "logos/sample-logo.svg",
+          "alt": "A2Page wordmark placeholder"
+        }
+      ]
+    },
+    {
+      "type": "project",
+      "id": "work",
+      "width": 1120,
+      "kicker": "Open source · Skill family",
+      "name": "PagePress",
+      "tagline": "One JSON in, one finished page out.",
+      "lead": "The model writes one schema-constrained data.json; fixed templates render a single self-contained HTML page, with CSS, images, formulas and figures inlined at build time.",
+      "inlineCode": [
+        "schema-constrained data.json",
+        "single self-contained HTML page"
+      ],
+      "points": [
+        "Structure and styles stay in fixed templates; the model only fills fields.",
+        "Formulas, charts, plots and vector figures become inline SVG at build time.",
+        "One file opens offline; print styles give an A4 page with page numbers."
+      ],
+      "meta": "MIT license · Node 24 · No runtime dependencies",
+      "actions": [
+        {
+          "label": "View source",
+          "href": "https://github.com/transon-top/pagepress"
+        },
+        {
+          "label": "Read the README",
+          "href": "https://github.com/transon-top/pagepress#readme",
+          "style": "link"
+        }
+      ],
+      "shots": [
+        {
+          "type": "image",
+          "src": "shots/shot-01.svg",
+          "alt": "Placeholder phone screenshot of a landing page",
+          "caption": "Landing page · phone"
+        },
+        {
+          "type": "image",
+          "src": "shots/shot-02.svg",
+          "alt": "Placeholder phone screenshot of a report page",
+          "caption": "Report page · phone"
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "id": "start",
+      "width": 1120,
+      "title": "Hand the next page to the template",
+      "text": "Write data.json, run lint, render. No scaffold and no deployment.",
+      "action": {
+        "label": "Open the project",
+        "href": "https://github.com/transon-top/pagepress"
+      },
+      "note": "Demo page · Placeholder images · Opens offline"
+    }
+  ],
+  "footer": {
+    "text": "© 2026 A2Page · splash demo",
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/transon-top/pagepress"
+      }
+    ],
+    "note": "Content and images are illustrative"
+  }
+}

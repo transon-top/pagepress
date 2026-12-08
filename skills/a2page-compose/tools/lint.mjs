@@ -45,6 +45,17 @@ const GENRE_LABEL = LANDING ? 'landing' : GENRE
 const issues = []
 const add = (level, i, rule, msg, where) => issues.push({ level, i, rule, msg, where })
 
+/* A splash page is a wordmark plus destinations, not a promise/proof/action
+ * funnel: the hero and proof beats do not exist and the cta may sit before a
+ * closing project showcase. Only the single action still needs checking. */
+if (LANDING && page.splash) {
+  const ctas = blocks.filter((b) => b.type === 'cta')
+  if (!ctas.length) add('warn', 0, 'splash-cta', 'Splash page is missing its cta block')
+  if (ctas.length > 1) add('warn', blocks.indexOf(ctas[1]), 'splash-cta', 'Only one cta block is allowed')
+  const warns = report()
+  process.exit(warns > 0 ? 1 : 0)
+}
+
 /* Landing pages are section stacks, not flat block streams. Check the few
  * structural promises the schema cannot see; generic rhythm rules would read
  * the section wrappers as prose and report false positives. */

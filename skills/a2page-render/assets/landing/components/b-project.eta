@@ -1,0 +1,42 @@
+<%
+  const b = it.block
+  const external = (href) => /^(https?:|mailto:)/.test(href)
+  const newTab = (href) => external(href) ? ' target="_blank" rel="noopener"' : ''
+  const splitLead = (text, terms = []) => {
+    const parts = []
+    let rest = text
+    for (const term of terms) {
+      const at = rest.indexOf(term)
+      if (at < 0) continue
+      if (at) parts.push({text: rest.slice(0, at)})
+      parts.push({code: term})
+      rest = rest.slice(at + term.length)
+    }
+    parts.push({text: rest})
+    return parts.filter((part) => part.code || part.text)
+  }
+%><section class="sec sec-project"<% if (b.id) { %> id="<%= b.id %>"<% } %> style="--sec-content: <%= b.width || 1120 %>px">
+<div class="sec-inner">
+<div class="proj-grid<%= !b.shots || !b.shots.length ? ' proj-solo' : '' %>">
+<div class="proj-copy">
+<% if (b.kicker) { %><p class="proj-kicker"><%= b.kicker %></p>
+<% } %><h2 class="proj-name"><%= b.name %></h2>
+<% if (b.tagline) { %><p class="proj-tagline"><%= b.tagline %></p>
+<% } %><% if (b.lead) { %><p class="proj-lead"><% for (const part of splitLead(b.lead, b.inlineCode || [])) { %><% if (part.code) { %><code><%= part.code %></code><% } else { %><%= part.text %><% } %><% } %></p>
+<% } %><% if (b.points && b.points.length) { %><ul class="proj-points">
+<% for (const point of b.points) { %><li><%= point %></li>
+<% } %></ul>
+<% } %><% if (b.meta) { %><p class="proj-meta"><%= b.meta %></p>
+<% } %><% if (b.actions && b.actions.length) { %><div class="proj-actions">
+<% for (const action of b.actions) { %><a class="<%= action.style === 'link' ? 'btn-link' : 'btn' %>" href="<%= action.href %>"<%~ newTab(action.href) %>><%= action.label %> <span<% if (action.style !== 'link') { %> class="btn-arrow"<% } %> aria-hidden="true"><%= action.style === 'link' ? '↗' : '→' %></span></a>
+<% } %></div>
+<% } %></div>
+<% if (b.shots && b.shots.length) { %><div class="proj-shots">
+<% for (const shot of b.shots) { %><figure class="proj-shot">
+<img src="<%= shot.src %>" alt="<%= shot.alt %>">
+<% if (shot.caption) { %><figcaption><%= shot.caption %></figcaption>
+<% } %></figure>
+<% } %></div>
+<% } %></div>
+</div>
+</section>

@@ -577,7 +577,14 @@ async function main() {
         throw new Error(`Landing theme unreadable: ${landingThemePath} (${error.code ?? error.message})`);
       })
     : '';
-  const css = [themeCss, landingThemeCss, styles, landingCss].filter(Boolean).join('\n');
+  // Splash pages add one stylesheet for the hero-less first screen and the
+  // project showcase; it loads after landing.css so its layout overrides win.
+  const splashCss = landing && page.splash
+    ? await readFile(path.join(LANDING_DIR, 'splash.css'), 'utf8').catch((error) => {
+        throw new Error(`Splash stylesheet unreadable: ${path.join(LANDING_DIR, 'splash.css')} (${error.code ?? error.message})`);
+      })
+    : '';
+  const css = [themeCss, landingThemeCss, styles, landingCss, splashCss].filter(Boolean).join('\n');
 
   const ajv = new Ajv2020({allErrors: true, strict: false});
   addFormats(ajv);
@@ -697,7 +704,9 @@ async function main() {
   }
   const html = eta.render(landing ? 'landing-page' : 'page', {page, css, chart: renderChart, highlight: highlightCode, isIndexColumn, toc, mathDefs, printDate, theme: themeName, favicon, created, buildDate, dataHash});
 
-  const external = html.match(/<(?:script|link|img)\b[^>]*(?:src|href)="(?:https?:)?\/\/[^"]*"|url\(\s*["']?(?:https?:)?\/\//gi);
+  // Only fetched references break the single-file promise; a canonical or
+  // og:url link is metadata, not a resource, so it does not count.
+  const external = html.match(/<(?:script|img)\b[^>]*(?:src|href)="(?:https?:)?\/\/[^"]*"|<link\b[^>]*rel="(?:stylesheet|icon|preload|modulepreload)"[^>]*href="(?:https?:)?\/\/[^"]*"|url\(\s*["']?(?:https?:)?\/\//gi);
   if (external) {
     console.warn(`Warning: the output has ${external.length} external resource references; the single-file promise is broken:\n${external.slice(0, 5).join('\n')}`);
   }
