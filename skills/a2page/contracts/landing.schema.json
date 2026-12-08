@@ -147,6 +147,24 @@
         "title": {"$ref": "#/$defs/ShortText", "description": "A regular landing section needs a claim title; a centered brand visual may omit it."},
         "lead": {"$ref": "#/$defs/ShortText"},
         "width": {"$ref": "#/$defs/LandingWidth"},
+        "continues": {
+          "type": "boolean",
+          "default": false,
+          "description": "Set true when this section continues the previous block's subject; the theme drops the divider and accent tick between them."
+        },
+        "actions": {
+          "type": "array",
+          "description": "Up to two actions rendered as a button row below the section columns.",
+          "items": {"$ref": "#/$defs/ProjectAction"},
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "actionsAlign": {
+          "type": "string",
+          "enum": ["left", "right"],
+          "default": "left",
+          "description": "Where the section action row sits: under the copy (left) or the visual (right)."
+        },
         "layout": {
           "type": "string",
           "enum": ["stack", "split", "flip", "center"],
@@ -282,6 +300,11 @@
         "type": {"const": "project"},
         "id": {"$ref": "#/$defs/AnchorId"},
         "width": {"$ref": "#/$defs/LandingWidth"},
+        "continues": {
+          "type": "boolean",
+          "default": false,
+          "description": "Set true when this project continues the previous block's subject; the theme drops the divider and accent tick between them."
+        },
         "kicker": {"$ref": "#/$defs/ShortText"},
         "name": {"$ref": "#/$defs/Label"},
         "tagline": {"$ref": "#/$defs/ShortText"},

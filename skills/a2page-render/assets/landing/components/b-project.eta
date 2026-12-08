@@ -15,7 +15,7 @@
     parts.push({text: rest})
     return parts.filter((part) => part.code || part.text)
   }
-%><section class="sec sec-project"<% if (b.id) { %> id="<%= b.id %>"<% } %> style="--sec-content: <%= b.width || 1120 %>px">
+%><section class="sec sec-project<%= b.continues ? ' sec-continue' : '' %>"<% if (b.id) { %> id="<%= b.id %>"<% } %> style="--sec-content: <%= b.width || 1120 %>px">
 <div class="sec-inner">
 <div class="proj-grid<%= !b.shots || !b.shots.length ? ' proj-solo' : '' %>">
 <div class="proj-copy">

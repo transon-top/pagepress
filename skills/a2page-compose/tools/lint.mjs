@@ -45,6 +45,16 @@ const GENRE_LABEL = LANDING ? 'landing' : GENRE
 const issues = []
 const add = (level, i, rule, msg, where) => issues.push({ level, i, rule, msg, where })
 
+/* `continues` joins a block to the one above it; there is nothing to join on
+ * the first block. */
+if (LANDING) {
+  blocks.forEach((b, i) => {
+    if (b.continues && i === 0) {
+      add('warn', i, 'landing-continue-first', 'continues: true needs a previous block to join')
+    }
+  })
+}
+
 /* A splash page is a wordmark plus destinations, not a promise/proof/action
  * funnel: the hero and proof beats do not exist and the cta may sit before a
  * closing project showcase. Only the single action still needs checking. */

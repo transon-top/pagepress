@@ -1,7 +1,7 @@
-<% if (it.block.ordered) { %><ol>
+<% if (it.block.ordered) { %><ol<% if (it.block.variant === 'points') { %> class="sec-points"<% } %>>
 <% for (const item of it.block.items) { %><li><%= item %></li>
 <% } %></ol>
-<% } else { %><ul>
+<% } else { %><ul<% if (it.block.variant === 'points') { %> class="sec-points"<% } %>>
 <% for (const item of it.block.items) { %><li><%= item %></li>
 <% } %></ul>
 <% } %>

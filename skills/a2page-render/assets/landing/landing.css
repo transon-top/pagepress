@@ -85,6 +85,43 @@
 .layout-landing .sec-body > :last-child {
   margin-bottom: 0;
 }
+/* Section actions sit below the columns; right aligns under the visual, left
+   under the copy. The row spans both columns when the section is a grid. */
+.layout-landing .sec-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  margin-top: 28px;
+}
+.layout-landing .sec-actions-right {
+  justify-content: flex-end;
+}
+/* Points variant: the compact accent-dash list used by project blocks. */
+.layout-landing .sec-points {
+  display: grid;
+  gap: 9px;
+  max-width: 42em;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-landing .sec-points li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.layout-landing .sec-points li::before {
+  content: "";
+  position: absolute;
+  top: 0.66em;
+  left: 0;
+  width: 8px;
+  height: 2px;
+  background: var(--accent);
+}
 
 /* ---------- two-column sections ----------
    The reading line stays left; the aside gives the right half real weight.

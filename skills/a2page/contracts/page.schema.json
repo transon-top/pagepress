@@ -131,6 +131,12 @@
       "properties": {
         "type": {"const": "list"},
         "ordered": {"type": "boolean"},
+        "variant": {
+          "type": "string",
+          "enum": ["default", "points"],
+          "default": "default",
+          "description": "points renders the compact accent-dash list used by landing project blocks."
+        },
         "items": {"type": "array", "items": {"$ref": "#/$defs/Cell"}, "minItems": 1, "maxItems": 30}
       }
     },

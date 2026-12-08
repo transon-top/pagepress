@@ -111,7 +111,7 @@ Component fields:
 | --- | --- | --- |
 | `heading` | `text`, `level` 2–6 | The page title is the h1; body headings go up to h6 |
 | `text` | `text`, `lead`, `notes` | Plain text, no markdown parsing; `notes` holds 1–3 annotations, in the right margin on desktop, after the paragraph on narrow screens and in print |
-| `list` | `items`, `ordered` | |
+| `list` | `items`, `ordered`, `variant` | `variant: "points"` uses the compact accent-dash style on landing pages |
 | `table` | `head`, `rows`, `caption`, `index` | Each row needs the same cell count as the head; the renderer does not pad. Sequence marks (A/B, 1/2) get their own first column with `index: true`, which narrows that column; keep them out of content cells |
 | `card` | `title`, `text`, `blocks`, `links` | `blocks` nests any component, up to 12 |
 | `code` | `code`, `language`, `filename` | Build-time syntax highlighting (bash, css, diff, go, java, js/ts, json, markdown, python, rust, sql, html/xml, yaml); unregistered languages are escaped as plain text; colors follow the light/dark theme |
@@ -138,13 +138,13 @@ These blocks do not belong to report pages; the schema's `LandingBlock` allows t
 
 | type | Key fields | Notes |
 | --- | --- | --- |
-| `section` | `title`, `lead`, `width`, `layout`, `aside`, `blocks`, `id` | One claim per section; `layout` is `stack` (default) / `split` / `flip` / `center`; `split`/`flip` require a visual `aside`; `blocks` holds generic blocks, 1–12 |
+| `section` | `title`, `lead`, `width`, `layout`, `aside`, `blocks`, `id`, `continues`, `actions`, `actionsAlign` | One claim per section; `layout` is `stack` (default) / `split` / `flip` / `center`; `split`/`flip` require a visual `aside`; `blocks` holds generic blocks, 1–12; `continues: true` joins this block to the previous one; `actions` adds a button row, `actionsAlign` picks left or right |
 | `proof` | `items`: `label` / `value` / `note` | Evidence strip, exactly 3 items, flush to both rails |
 | `logos` | `title`, `items`: `src` / `alt` | Customer logo wall, 2–8 marks, flush to both rails; `src` inlines per image rules; delete the block without real logos |
 | `quote` | `text`, `author`, `role`, `source` | Customer quote; `source` is `{label, href}`; omit it without a real source |
 | `faq` | `title`, `lead`, `items`: `q` / `a` | Objections, 4–6 items |
 | `cta` | `title`, `text`, `action`, `note` | Closing action, exactly one and the final block |
-| `project` | `kicker`, `name`, `tagline`, `lead`, `inlineCode`, `points`, `meta`, `actions`, `shots` | One side project: copy left, screenshots right; `actions` are `{label, href, style: "btn"｜"link"}`, `shots` are image blocks, 1–3. Splash pages only in practice |
+| `project` | `kicker`, `name`, `tagline`, `lead`, `inlineCode`, `points`, `meta`, `actions`, `shots`, `continues` | One side project: copy left, screenshots right; `actions` are `{label, href, style: "btn"｜"link"}`, `shots` are image blocks, 1–3; `continues: true` joins this block to the previous one. Splash pages only in practice |
 | Page `header` | `brand`, `logo`, `logoOnly`, `href`, `nav`, `cta` | Optional header. `logo` is an optional brand mark, inlined per image rules and also used as the favicon; omit it to use the theme logo. `logoOnly: true` shows the mark alone, with `brand` as the accessible name (requires `logo`). Hidden in print |
 | Page `hero` | `cta`, `secondary`, `proof`, `width`, `media` | First screen; `cta` is the single primary button, `secondary` an optional text link; centered without `media`, text left / visual right with it |
 

@@ -20,17 +20,21 @@ A landing page is assembled from big sections, each carrying its own width and v
 | Page `hero` | First-screen promise | `cta` (the single primary button), `secondary` (optional text link), `proof`, `width`, `media` |
 | `proof` | Evidence strip, exactly 3 items | `items`: `label` / `value` / `note` |
 | `logos` | Customer logo wall, 2–8 marks | `title` (optional), `items`: `src` / `alt`; images inline per image rules |
-| `section` | One claim per section | `title`, `lead`, `width`, `layout`, `aside`, `blocks` (generic blocks) |
-| `project` | One open-source or side project: copy left, screenshots right | `kicker`, `name`, `tagline`, `lead`, `inlineCode`, `points`, `meta`, `actions`, `shots` |
+| `section` | One claim per section | `title`, `lead`, `width`, `layout`, `aside`, `blocks` (generic blocks), `continues`, `actions`, `actionsAlign` |
+| `project` | One open-source or side project: copy left, screenshots right | `kicker`, `name`, `tagline`, `lead`, `inlineCode`, `points`, `meta`, `actions`, `shots`, `continues` |
 | `quote` | Customer quote | `text`, `author`, `role`, `source` |
 | `faq` | Objections, 4–6 items | `title`, `lead`, `items`: `q` / `a` |
 | `cta` | Closing action, exactly one | `title`, `text`, `action`, `note` |
 
 `header` is optional. When there is a brand name to show, write `brand`, with `header.logo` in front (a local path inlined per image rules and used as the favicon) or the current theme logo (theme logos serve as favicon and header placeholder only). With `logoOnly: true` only the mark shows, with `brand` as the accessible name, requiring `logo`. `nav` holds 2–4 in-page anchors (`#why`, `#start`), never off-site links. `cta` is the header's small action, usually pointing where `hero.cta` points. Without a brand, omit the header and start at the hero. The header sticks on screen, anchors stop below it, and it hides in print.
 
-`section.blocks` holds generic blocks: `list`, `compare`, `steps`, `code`, `table`, `image`, and so on. Never place generic blocks directly at the landing page's top level; the schema rejects them too.
+`section.blocks` holds generic blocks: `list`, `compare`, `steps`, `code`, `table`, `image`, and so on. Never place generic blocks directly at the landing page's top level; the schema rejects them too. A list inside a section can set `variant: "points"` to use the compact accent-dash style of project points.
 
 `width` sets the section's content width, from 640–1600, default 1120; the throughline theme adds 24px outside the content column on each side for the rails. Keep one width per page so the rails line up vertically; vary it only for a deliberate layout effect.
+
+When two adjacent blocks develop one subject, such as a project header followed by its pipeline, set `continues: true` on the second block. The theme drops the border and accent tick between them, so the pair reads as one section. Do not use it between blocks with different claims; the pair keeps its outer frame.
+
+A section may carry one or two `actions`; they render as a button row below the columns. `actionsAlign: "right"` puts the row under the visual, `"left"` (default) under the copy. Actions use the project action shape (`label`, `href`, `style: "btn" | "link"`).
 
 `footer` accepts a string or `{ "text": "© 2026 Brand. All rights reserved.", "links": [{"label": "Contact · Transon", "href": "mailto:…"}], "note": "Company No. …-1" }`. `text` is the copyright line, `links` use allowlisted protocols (`mailto:` works), and `note` is the small print below; the structured footer stacks centered rows, suited to copyright, contact details, and registration numbers.
 
@@ -38,7 +42,7 @@ A brand visual is not a separate page mode: use a `section` with `"layout": "cen
 
 ## Splash style
 
-`"splash": true` turns the landing page into a brand homepage: no hero and no subtitle (the schema rejects both), the title becomes a screen-reader-only h1, and the first `section` fills the viewport below the header, centring its image (usually the wordmark). The header shows the brand mark, and the page closes with one `cta`; a `project` block may follow it to showcase open-source work.
+`"splash": true` turns the landing page into a brand homepage: no hero and no subtitle (the schema rejects both), the title becomes a screen-reader-only h1, and the first `section` fills the viewport below the header, centring its image (usually the wordmark). The header shows the brand mark, and the page closes with one `cta`; a `project` block may follow it to showcase open-source work. A `split` section on a splash page keeps its left reading column; the centring applies to the wordmark, not to content sections.
 
 Splash pages skip the hero/proof/balance beats and the "cta must be last" rule: they are a signpost page, not a promise-proof funnel. Keep the off-site link count low and let the mark carry the first screen. All off-site links on a splash page open in a new tab automatically; in-page anchors stay in the same tab.
 
@@ -185,6 +189,7 @@ Two-column section skeleton:
 | `logos` holds placeholders or unlicensed trademarks | Use real customer logos or delete the block; `alt` names the brand |
 | An 8-item `faq` | Keep only the 4–6 that block purchase |
 | Sections have different widths (rails misalign in throughline) | Unify `width`; vary it only for a clear layout reason |
+| Two blocks about one subject look like two sections | Set `continues: true` on the second; the divider and tick disappear |
 | Three consecutive sections with text only in the left column | Add an `aside` to the third, or switch to `W`/`C`; lint reports `landing-balance-run` |
 | Hero text left, empty right | Center it without a weighty visual; add `hero.media` when there is an image or code |
 | `aside` on `split`/`flip` holds `text`/`list` | Use `image`, `diagram`, `chart`, `code`, `compare`, or `table`; lint reports `landing-aside-weak` |

@@ -1,6 +1,7 @@
 <%
   const secLayout = it.block.layout || (it.block.aside ? 'split' : 'stack')
-  const cls = `sec sec-${secLayout}`
+  const cls = `sec sec-${secLayout}${it.block.continues ? ' sec-continue' : ''}`
+  const newTab = (href) => /^(https?:|mailto:)/.test(href) ? ' target="_blank" rel="noopener"' : ''
 %>
 <section class="<%= cls %>"<% if (it.block.id) { %> id="<%= it.block.id %>"<% } %> style="--sec-content: <%= it.block.width || 1120 %>px">
 <div class="sec-inner">
@@ -17,5 +18,6 @@
 <% if (it.block.aside) { %><div class="sec-aside">
 <%~ include('blocks', {blocks: [it.block.aside], page: it.page}) %>
 </div>
+<% } %><% if (it.block.actions && it.block.actions.length) { %><div class="sec-actions<%= it.block.actionsAlign === 'right' ? ' sec-actions-right' : '' %>"><% for (const action of it.block.actions) { %><a class="<%= action.style === 'link' ? 'btn-link' : 'btn' %>" href="<%= action.href %>"<%~ newTab(action.href) %>><%= action.label %> <span<% if (action.style !== 'link') { %> class="btn-arrow"<% } %> aria-hidden="true"><%= action.style === 'link' ? '↗' : '→' %></span></a><% } %></div>
 <% } %></div>
 </section>

@@ -55,6 +55,15 @@
   .layout-landing .sec + .sec {
     border-top: 0;
   }
+  /* A continuing block shares the previous block's frame: drop both sides of
+     the shared rule and the accent tick, so two blocks about one subject read
+     as one section. The pair keeps its outer rules. */
+  .layout-landing .sec.sec-continue {
+    border-top: 0;
+  }
+  .layout-landing .sec:has(+ .sec.sec-continue) {
+    border-bottom: 0;
+  }
   .layout-landing .sec-inner {
     border-left: var(--frame-w) solid var(--frame);
     border-right: var(--frame-w) solid var(--frame);
@@ -68,6 +77,9 @@
     height: 5px;
     background: var(--accent);
     pointer-events: none;
+  }
+  .layout-landing .sec.sec-continue .sec-inner::before {
+    content: none;
   }
   .layout-landing .sec-hero .sec-inner::before,
   .layout-landing .sec-foot .sec-inner::before {

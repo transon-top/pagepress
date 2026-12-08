@@ -47,6 +47,15 @@
 .layout-landing.layout-splash .sec:not(.sec-cta) .sec-head {
   text-align: center;
 }
+/* Split sections are content, not the wordmark: keep their reading column
+   left-aligned so lists and code sit on the same edge as project copy. */
+.layout-landing.layout-splash .sec.sec-split .sec-main,
+.layout-landing.layout-splash .sec.sec-split .sec-body {
+  align-items: flex-start;
+}
+.layout-landing.layout-splash .sec.sec-split .sec-head {
+  text-align: left;
+}
 .layout-landing.layout-splash .sec:not(.sec-cta) .image {
   width: 100%;
   margin: 0;
