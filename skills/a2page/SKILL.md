@@ -1,7 +1,8 @@
 ---
 name: a2page
 argument-hint: '[page request / data.json] [--out <file>] [--theme <theme>]'
-description: Generate a single-file static HTML page (A2Page family entry point): the model writes JSON only, and fixed Eta templates plus a schema allowlist render it into a self-contained page (inline CSS, build-time SVG, no external links, no runtime dependencies). Use for static reports, explainers, data pages, study notes, technical blogs, technical history, science explainers, landing pages, and research/comparison reports (tool selection, option trade-offs, knowledge comparisons); for TeX formulas (math/chemistry/physics), Mermaid diagrams (flowchart, sequence, ER, timeline, mind map), function plots (y=f(x), sampled by gnuplot), circuit diagrams (series/parallel, AC, meters, CircuiTikZ), textbook force/pulley/spring diagrams (TikZ), complex physics vector figures (Asymptote), or printing/exporting an A4 paper-style PDF. Compose content with a2page-compose; render with a2page-render.
+description: >-
+  Generate a single-file static HTML page (A2Page family entry point): the model writes JSON only, and fixed Eta templates plus a schema allowlist render it into a self-contained page (inline CSS, build-time SVG, no external links, no runtime dependencies). Use for static reports, explainers, data pages, study notes, technical blogs, technical history, science explainers, landing pages, and research/comparison reports (tool selection, option trade-offs, knowledge comparisons); for TeX formulas (math/chemistry/physics), Mermaid diagrams (flowchart, sequence, ER, timeline, mind map), function plots (y=f(x), sampled by gnuplot), circuit diagrams (series/parallel, AC, meters, CircuiTikZ), textbook force/pulley/spring diagrams (TikZ), complex physics vector figures (Asymptote), or printing/exporting an A4 paper-style PDF. Compose content with a2page-compose; render with a2page-render.
 ---
 
 # A2Page

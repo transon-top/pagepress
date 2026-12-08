@@ -1,7 +1,8 @@
 ---
 name: a2page-compose
 argument-hint: '[page request / source material]'
-description: A2Page composition stage: turn a page request into schema-constrained data.json — judge genre and promise, set beats, choose blocks by pragmatics, write copy without AI tells, and run structural lint. Produces JSON only, never HTML; rendering, themes, and print belong to a2page-render. Use for reports, explainers, data pages, study notes, technical blogs, technical history, science explainers, landing pages, and research/comparison pages.
+description: >-
+  A2Page composition stage: turn a page request into schema-constrained data.json — judge genre and promise, set beats, choose blocks by pragmatics, write copy without AI tells, and run structural lint. Produces JSON only, never HTML; rendering, themes, and print belong to a2page-render. Use for reports, explainers, data pages, study notes, technical blogs, technical history, science explainers, landing pages, and research/comparison pages.
 ---
 
 # A2Page Compose: compose the data

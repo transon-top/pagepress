@@ -1,7 +1,8 @@
 ---
 name: a2page-render
 argument-hint: '<data.json> [--out <file>] [--theme <name|file>] [--schema <file>]'
-description: The rendering stage of the A2Page family: validate a schema-compliant data.json and render it into a single self-contained HTML page — fixed Eta templates, inline CSS, and build-time formulas (MathJax)/Mermaid/charts/plots (gnuplot)/TikZ/Asymptote all become inline SVG, with no external links, no runtime dependencies, and A4 print styles. Handles dependency detection, theme selection, and reading build errors; does not write content (use a2page-compose for composition).
+description: >-
+  The rendering stage of the A2Page family: validate a schema-compliant data.json and render it into a single self-contained HTML page — fixed Eta templates, inline CSS, and build-time formulas (MathJax)/Mermaid/charts/plots (gnuplot)/TikZ/Asymptote all become inline SVG, with no external links, no runtime dependencies, and A4 print styles. Handles dependency detection, theme selection, and reading build errors; does not write content (use a2page-compose for composition).
 ---
 
 # A2Page Render: JSON to HTML

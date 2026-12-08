@@ -60,6 +60,22 @@ After the plugin loads, invoke the skills through the namespace: `/pagepress:a2p
 
 The plugin does not ship `node_modules`. Before the first render, run `npm install` once in `a2page-render`'s `tools/` directory (commands inside the skill locate it with `${CLAUDE_SKILL_DIR}`); rerun it after a plugin upgrade replaces the cache directory.
 
+**Via the skills CLI (`npx`)**
+
+The [`skills`](https://skills.sh) CLI installs the skills into any supported agent, without the plugin system:
+
+```bash
+npx skills add transon-top/pagepress
+```
+
+It detects your agents, then prompts for the target and which skills to install. Pick all three — the family shares contracts and tools across sibling directories. For a non-interactive global install into Claude Code:
+
+```bash
+npx skills add transon-top/pagepress -g -s '*' -a claude-code -y
+```
+
+Drop `-g` to install into the current project's `.claude/skills/` instead. This install records `skills-lock.json` and copies the skills without `node_modules`, so the same `npm install` step below applies.
+
 **Manual install (without the plugin)**
 
 The three skills reference each other (contracts and tools live in sibling directories), so install them together:
