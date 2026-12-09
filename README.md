@@ -1,6 +1,8 @@
 # PagePress
 
-A skill family that turns structured data into one self-contained HTML page. The model writes only schema-constrained JSON; fixed Eta templates render it into a single file: CSS, images, formulas, charts, and vector figures are all inlined at build time — no external links, no runtime dependencies.
+A general-purpose tool for composing and presenting text content. A page is written as structured data and rendered into one self-contained HTML file: CSS, images, formulas, charts, and vector figures are all inlined at build time — no external links, no runtime dependencies.
+
+What ships is one opinionated default: a report-shaped schema, a fixed set of block templates, and three themes. Schema, templates, and theme tokens are independent layers, though, so the default is a starting point, not a boundary. Any page shape it does not cover — a landing page, for example — can define its own schema and templates while reusing the theme tokens and the same build pipeline. With an agent drafting that schema and those Eta templates, building a new shape takes very little work.
 
 The skill family is **A2Page**; the repository is **PagePress**.
 
@@ -103,6 +105,26 @@ node skills/a2page-render/tools/render.mjs --data data.json --theme theme-throug
 ```
 
 Render output lands next to data.json by default; `--out` changes the path. Themes: `theme-throughline` (default), `theme-forest`, `theme-blue`. Print from the browser and save as PDF for an A4 layout.
+
+## Make your own page shape
+
+The default report schema is a starting point, not a boundary. Three layers decide what a page is, and each can be replaced:
+
+| Layer | Default | How to override |
+| --- | --- | --- |
+| Schema | `skills/a2page/contracts/page.schema.json` | Put a `page.schema.json` in a workspace, or pass `--schema <file>` |
+| Templates | `skills/a2page-render/assets/scaffold/components/` (one `b-<type>.eta` per block) | Copy the scaffold into a workspace, add templates, and pass the workspace as render.mjs's first argument |
+| Theme | `skills/a2page-render/assets/scaffold/themes/theme-<name>.css` | Pass `--theme <name>` or `--theme <file>`; copy a theme file and change tokens, adding layout rules when needed |
+
+A landing page is the usual example: its schema describes sections, a hero, feature grids, and calls to action instead of report blocks, and its templates lay them out. The rest of the pipeline carries over unchanged — data validation, image inlining, the MathJax/Mermaid/TikZ/Asymptote build-time figures for the standard block types, print styles, and the self-containment scan.
+
+```bash
+cp -R skills/a2page-render/assets/scaffold my-landing
+# create my-landing/page.schema.json and add my-landing/components/b-<type>.eta
+node skills/a2page-render/tools/render.mjs my-landing --data my-landing/data.json --theme theme-forest
+```
+
+An agent can draft the schema and templates for a new shape — that is project source written once, not code generated per page — and after that every page of that shape is again just JSON.
 
 ## Gallery
 
