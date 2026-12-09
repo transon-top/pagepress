@@ -17,7 +17,7 @@ Turn a page request into one self-contained HTML page. The family has three skil
 | `a2page-render` | `data.json` → HTML | Schema validation, template rendering, formulas/charts/vector figures, themes, print |
 | `a2page` (this skill) | Routing and delivery | Chain the workflow, own the contracts, accept end to end |
 
-The two JSON Schemas under `contracts/` are the only contracts: `page.schema.json` for report pages and `landing.schema.json` for landing pages. Compose writes against them; render validates against them and installs a project-local landing copy in `.a2page/` on a landing page's first render (see `a2page-render`).
+The two JSON Schemas under `contracts/` are the only contracts: `page.schema.json` for report pages and `landing.schema.json` for landing pages. Compose writes against them; render validates against them and installs a project-local copy of both schemas and the landing assets in `.a2page/` on a landing page's first render (see `a2page-render`).
 
 Rendered output: CSS, images, charts, figures and formulas are all inlined at build time, with no external links. Runtime JS is limited to two fixed scripts: TOC highlighting/push drawer, and the print header plus site badge host lookup (the badge shows over HTTP(S) only and stays hidden in a local `file://` view). Every render writes an HTML file and a same-name `.json` validation snapshot (image paths stay as given).
 

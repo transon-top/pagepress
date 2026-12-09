@@ -15,7 +15,7 @@ Input is a request or source material; the only output is `data.json` (plus `out
 
 - Report pages: `${CLAUDE_SKILL_DIR}/../a2page/contracts/page.schema.json`; `$defs.Block.oneOf` is the block allowlist
 - Landing pages: `${CLAUDE_SKILL_DIR}/../a2page/contracts/landing.schema.json`; set `layout: "landing"` at the top level
-- Both schemas are owned by the family umbrella skill `a2page`; render seeds a project copy at `.a2page/landing.schema.json` on the first landing render. When that file exists, compose against it (the project may have narrowed the contract); otherwise use the skill's file
+- Both schemas are owned by the family umbrella skill `a2page`; render seeds a project copy at `.a2page/landing.schema.json` on the first landing render. When that file exists, compose against it (the project may have narrowed the contract); the same applies to `.a2page/page.schema.json` for generic blocks inside sections. Otherwise use the skill's files
 
 Schema validation happens at render time. Write against the schema here and run `tools/lint.mjs` when done. Every error points at `/blocks/<i>`, naming the block and field.
 

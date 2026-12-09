@@ -230,6 +230,7 @@ Project-local copy of the landing assets, installed by the a2page renderer on
 the first landing render. Rendering prefers these files over the skill's:
 
 - landing.schema.json
+- page.schema.json
 - landing/landing.css
 - landing/splash.css
 - landing/components/*.eta
@@ -256,6 +257,7 @@ async function installProjectLanding(projectDir) {
     cp(path.join(LANDING_DIR, 'components'), path.join(landingDir, 'components'), {recursive: true}),
     cp(path.join(LANDING_DIR, 'themes'), path.join(landingDir, 'themes'), {recursive: true}),
     cp(LANDING_SCHEMA, path.join(projectDir, 'landing.schema.json')),
+    cp(REPORT_SCHEMA, path.join(projectDir, 'page.schema.json')),
   ]);
   await writeFile(path.join(projectDir, 'README.md'), PROJECT_README);
 }
@@ -288,7 +290,8 @@ contracts/landing.schema.json and landing.css, plus
 assets/landing/themes/<theme file name> when present (otherwise the landing
 page uses the neutral skeleton).
 
-The first landing render in a project copies landing.schema.json and
+The first landing render in a project copies landing.schema.json,
+page.schema.json (the generic Block allowlist), and
 landing/{landing.css,splash.css,components/,themes/} into
 <project root>/.a2page/ (the nearest .git ancestor of the data file). Later
 renders prefer those project files; the skill's copies remain the fallback,
@@ -509,7 +512,18 @@ function diagnoseBlocks(page, rootSchema, ajv, sharedSchema = null) {
 
   const errors = [];
   const landing = page.layout === 'landing';
-  const landingTypes = new Set(['section', 'proof', 'logos', 'quote', 'faq', 'cta']);
+  // Read the top-level allowlist from the active schema so project-added
+  // landing types are diagnosed correctly; the fallback covers schemas
+  // without the usual LandingBlock definition.
+  const landingTypes = new Set();
+  for (const branch of rootSchema.$defs?.LandingBlock?.oneOf ?? []) {
+    const name = branch.$ref?.match(/^#\/\$defs\/(.+)$/)?.[1];
+    const type = name && rootSchema.$defs?.[name]?.properties?.type?.const;
+    if (typeof type === 'string') landingTypes.add(type);
+  }
+  if (!landingTypes.size) {
+    for (const type of ['section', 'proof', 'logos', 'quote', 'faq', 'project', 'cta']) landingTypes.add(type);
+  }
   const topLanding = [...landingTypes].join(' / ');
   const visit = (block, path, top = false) => {
     if (!block || typeof block !== 'object' || !block.type) {
@@ -666,7 +680,12 @@ async function main() {
   // from the scaffold schema by $id, so both must be registered.
   let sharedSchema = null;
   if (landing) {
-    const sharedPath = existsSync(workspaceSchema) ? workspaceSchema : REPORT_SCHEMA;
+    // The landing contract references page.schema.json by $id, so the shared
+    // copy must be the one the project may have extended with components.
+    const projectShared = projectDir && path.join(projectDir, 'page.schema.json');
+    const sharedPath = projectShared && existsSync(projectShared)
+      ? projectShared
+      : existsSync(workspaceSchema) ? workspaceSchema : REPORT_SCHEMA;
     sharedSchema = JSON.parse(await readFile(sharedPath, 'utf8'));
     ajv.addSchema(sharedSchema);
   }

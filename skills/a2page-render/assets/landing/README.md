@@ -2,7 +2,7 @@
 
 Pages with `layout: "landing"` use the contracts and styles here; report pages do not read this directory.
 
-The first landing render in a project seeds `<project root>/.a2page/` with copies of `landing.css`, `splash.css`, `components/`, `themes/`, and the landing schema; later renders prefer those copies per file and fall back here. Renders whose data lives inside the skill (the samples below, the gallery commands) skip seeding, so maintainers always exercise the live assets in this checkout.
+The first landing render in a project seeds `<project root>/.a2page/` with copies of `landing.css`, `splash.css`, `components/`, `themes/`, the landing schema, and `page.schema.json` (the generic `Block` allowlist); later renders prefer those copies per file and fall back here. Adding a project component means extending `LandingBlock` (top-level) or `Block` (inside sections) and adding `components/b-<type>.eta`. Renders whose data lives inside the skill (the samples below, the gallery commands) skip seeding, so maintainers always exercise the live assets in this checkout.
 
 | File | Purpose |
 | --- | --- |
