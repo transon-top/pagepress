@@ -89,7 +89,7 @@
    content width. */
 @media screen and (min-width: 960px) {
   .layout-landing.layout-splash .sec:not(.sec-cta) .image img {
-    max-width: 760px;
+    max-width: 560px;
   }
 }
 /* A trailing cta introduces the next destination; it stays a compact closing

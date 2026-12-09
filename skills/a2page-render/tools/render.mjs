@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Render validated page JSON into one self-contained HTML file.
-import {readFile, writeFile, mkdir, readdir, stat} from 'node:fs/promises';
+import {readFile, writeFile, mkdir, readdir, stat, cp} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
@@ -218,6 +218,48 @@ const CONTRACTS_DIR = path.resolve(SKILL_DIR, '..', 'a2page', 'contracts');
 const REPORT_SCHEMA = path.join(CONTRACTS_DIR, 'page.schema.json');
 const LANDING_SCHEMA = path.join(CONTRACTS_DIR, 'landing.schema.json');
 
+// Landing pages seed a project-local workspace on their first render: the
+// schema, styles, and templates land in <project root>/.a2page/, and later
+// renders prefer those copies. The project owns them from then on, so skill
+// updates never overwrite local edits; the skill assets stay the fallback for
+// anything the project does not provide.
+const PROJECT_DIR = '.a2page';
+const PROJECT_README = `# .a2page
+
+Project-local copy of the landing assets, installed by the a2page renderer on
+the first landing render. Rendering prefers these files over the skill's:
+
+- landing.schema.json
+- landing/landing.css
+- landing/splash.css
+- landing/components/*.eta
+- landing/themes/*.css
+
+Edit them here; the skill's own landing assets are never modified and remain
+the fallback. Skill upgrades do not overwrite this directory. Delete it to
+install a fresh copy on the next render (local edits are lost).
+`;
+
+function projectRootOf(dataDir) {
+  for (let dir = dataDir; ; dir = path.dirname(dir)) {
+    if (existsSync(path.join(dir, '.git'))) return dir;
+    if (path.dirname(dir) === dir) return dataDir;
+  }
+}
+
+async function installProjectLanding(projectDir) {
+  const landingDir = path.join(projectDir, 'landing');
+  await mkdir(landingDir, {recursive: true});
+  await Promise.all([
+    cp(path.join(LANDING_DIR, 'landing.css'), path.join(landingDir, 'landing.css')),
+    cp(path.join(LANDING_DIR, 'splash.css'), path.join(landingDir, 'splash.css')),
+    cp(path.join(LANDING_DIR, 'components'), path.join(landingDir, 'components'), {recursive: true}),
+    cp(path.join(LANDING_DIR, 'themes'), path.join(landingDir, 'themes'), {recursive: true}),
+    cp(LANDING_SCHEMA, path.join(projectDir, 'landing.schema.json')),
+  ]);
+  await writeFile(path.join(projectDir, 'README.md'), PROJECT_README);
+}
+
 const USAGE = `Usage: node render.mjs [<workspace>] --data <file> [--out <file>] [--schema <file>] [--theme <name|file>]
 
 Every render writes two files: the HTML, plus a same-name .json snapshot of
@@ -245,6 +287,12 @@ precedence). Data with layout=landing automatically uses
 contracts/landing.schema.json and landing.css, plus
 assets/landing/themes/<theme file name> when present (otherwise the landing
 page uses the neutral skeleton).
+
+The first landing render in a project copies landing.schema.json and
+landing/{landing.css,splash.css,components/,themes/} into
+<project root>/.a2page/ (the nearest .git ancestor of the data file). Later
+renders prefer those project files; the skill's copies remain the fallback,
+so landing customization stays in the project.
 
 <workspace> is only needed when changing templates, styles, or components;
 pass a copy of scaffold as the first positional argument:
@@ -544,14 +592,34 @@ async function main() {
   });
   const page = JSON.parse(dataRaw);
   const landing = page.layout === 'landing';
+  // Landing pages seed <project root>/.a2page/ on first render and prefer
+  // their copies afterwards. The skill's own samples and gallery renders must
+  // keep reading live skill assets, or a stale copy would hide template
+  // changes. A failed install must not block the render.
+  const insideSkillDir = dataPath === SKILL_DIR || dataPath.startsWith(SKILL_DIR + path.sep);
+  const projectRoot = landing && !insideSkillDir ? projectRootOf(path.dirname(dataPath)) : null;
+  const projectDir = projectRoot ? path.join(projectRoot, PROJECT_DIR) : null;
+  const projectLandingDir = projectDir ? path.join(projectDir, 'landing') : null;
+  if (landing && projectDir && !existsSync(projectDir)) {
+    try {
+      await installProjectLanding(projectDir);
+      console.log(`Installed project landing workspace: ${projectDir}`);
+    } catch (error) {
+      console.warn(`Could not install project landing workspace at ${projectDir}: ${error.message}; using the skill's landing assets.`);
+    }
+  }
   // Landing pages have their own contract and stylesheet; report pages use the
   // scaffold schema and never load landing.css.
   // A custom workspace may ship its own report schema; otherwise the shared
-  // contract from the umbrella skill applies. Landing pages always use the
-  // shared landing contract unless --schema overrides it.
+  // contract from the umbrella skill applies. Landing pages use the project's
+  // landing contract when installed, then the shared one, unless --schema
+  // overrides both.
   const workspaceSchema = path.join(root, 'page.schema.json');
+  const projectSchema = projectDir && path.join(projectDir, 'landing.schema.json');
   const schemaPath = path.resolve(
-    opts.schema ?? (landing ? LANDING_SCHEMA : existsSync(workspaceSchema) ? workspaceSchema : REPORT_SCHEMA),
+    opts.schema ?? (landing
+      ? (projectSchema && existsSync(projectSchema) ? projectSchema : LANDING_SCHEMA)
+      : existsSync(workspaceSchema) ? workspaceSchema : REPORT_SCHEMA),
   );
   const [schema, styles] = await Promise.all([
     readFile(schemaPath, 'utf8').then(JSON.parse),
@@ -561,16 +629,21 @@ async function main() {
     if (opts.theme) throw new Error(`Theme unreadable: ${themePath} (${error.code ?? error.message})`);
     return null; // legacy workspace: tokens still live inside theme.css
   });
+  // Project copies win per file; anything absent falls back to the skill.
+  const landingAsset = (name) =>
+    projectLandingDir && existsSync(path.join(projectLandingDir, name))
+      ? path.join(projectLandingDir, name)
+      : path.join(LANDING_DIR, name);
+  const landingCssPath = landingAsset('landing.css');
   const landingCss = landing
-    ? await readFile(path.join(LANDING_DIR, 'landing.css'), 'utf8').catch((error) => {
-        throw new Error(`Landing stylesheet unreadable: ${path.join(LANDING_DIR, 'landing.css')} (${error.code ?? error.message})`);
+    ? await readFile(landingCssPath, 'utf8').catch((error) => {
+        throw new Error(`Landing stylesheet unreadable: ${landingCssPath} (${error.code ?? error.message})`);
       })
     : '';
-  // Landing layout decoration lives with the landing assets, in
-  // assets/landing/themes/, matched by theme file name. Report pages never
-  // load it; a theme without the file gets the neutral landing skeleton
-  // from landing.css.
-  const landingThemePath = path.join(LANDING_DIR, 'themes', path.basename(themePath));
+  // Landing layout decoration lives with the landing assets, matched by
+  // theme file name. Report pages never load it; a theme without the file
+  // gets the neutral landing skeleton from landing.css.
+  const landingThemePath = path.join(landingAsset('themes'), path.basename(themePath));
   const landingThemeCss = landing
     ? await readFile(landingThemePath, 'utf8').catch((error) => {
         if (error.code === 'ENOENT') return '';
@@ -579,9 +652,10 @@ async function main() {
     : '';
   // Splash pages add one stylesheet for the hero-less first screen and the
   // project showcase; it loads after landing.css so its layout overrides win.
+  const splashCssPath = landingAsset('splash.css');
   const splashCss = landing && page.splash
-    ? await readFile(path.join(LANDING_DIR, 'splash.css'), 'utf8').catch((error) => {
-        throw new Error(`Splash stylesheet unreadable: ${path.join(LANDING_DIR, 'splash.css')} (${error.code ?? error.message})`);
+    ? await readFile(splashCssPath, 'utf8').catch((error) => {
+        throw new Error(`Splash stylesheet unreadable: ${splashCssPath} (${error.code ?? error.message})`);
       })
     : '';
   const css = [themeCss, landingThemeCss, styles, landingCss, splashCss].filter(Boolean).join('\n');
@@ -642,6 +716,9 @@ async function main() {
   if (page.header && typeof page.header.logo === 'string') {
     page.header.logo = await inlineImageSrc(page.header.logo, imageRoot, 'header.logo');
   }
+  if (page.header && typeof page.header.favicon === 'string') {
+    page.header.favicon = await inlineImageSrc(page.header.favicon, imageRoot, 'header.favicon');
+  }
 
   const hasPlot = hasBlockType(rootBlocks(page), 'plot');
   const hasFormula = hasBlockType(rootBlocks(page), 'formula');
@@ -675,14 +752,23 @@ async function main() {
     }
   };
   await loadTemplates(componentsDir);
-  if (landing) await loadTemplates(path.join(LANDING_DIR, 'components'));
-  // A page-level header logo doubles as the favicon when it was inlined as a
-  // data URI; otherwise the theme logo becomes the favicon. The icon document
+  if (landing) {
+    await loadTemplates(path.join(LANDING_DIR, 'components'));
+    // Project templates load last so they win per file and keep the skill's
+    // versions as the fallback for anything deleted locally.
+    const projectComponents = projectLandingDir && path.join(projectLandingDir, 'components');
+    if (projectComponents && existsSync(projectComponents)) await loadTemplates(projectComponents);
+  }
+  // header.favicon wins over the header logo, which doubles as the favicon
+  // when it was inlined as a data URI; otherwise the theme logo becomes the
+  // favicon. The icon document
   // has no page CSS, so the tokens its shapes use are declared inside it:
   // light values by default, dark values under the OS color scheme. Browsers
   // that ignore media queries in SVG favicons (Safari) keep the light version.
   let favicon;
-  if (page.header && /^data:image\//i.test(page.header.logo || '')) {
+  if (page.header && /^data:image\//i.test(page.header.favicon || '')) {
+    favicon = page.header.favicon;
+  } else if (page.header && /^data:image\//i.test(page.header.logo || '')) {
     favicon = page.header.logo;
   } else {
     const tokensOf = (text) => {

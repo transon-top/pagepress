@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-print-title="One JSON in, one ready-to-send page out" data-print-date="2026-12-08">
+<html lang="en" data-print-title="One JSON in, one ready-to-send page out" data-print-date="2026-12-09">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,8 +10,10 @@
 <meta property="og:title" content="One JSON in, one ready-to-send page out">
 <meta property="og:site_name" content="labs.ggbun.com">
 <meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="One JSON in, one ready-to-send page out">
+<meta name="twitter:description" content="A publishable single-file landing page from one JSON: hero, proof, objections and action organized as big sections. No external links, no runtime dependencies.">
 <meta name="html-created" content="2026-12-08">
-<meta name="html-updated" content="2026-12-08">
+<meta name="html-updated" content="2026-12-09">
 <meta name="content-hash" content="2ef10687ced4c1ed">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiBmb250LWZhbWlseT0iLWFwcGxlLXN5c3RlbSwgQmxpbmtNYWNTeXN0ZW1Gb250LCAnUGluZ0ZhbmcgU0MnLCAnTm90byBTYW5zIFNDJywgc2Fucy1zZXJpZiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJsb2dvIHBsYWNlaG9sZGVyIj4KICA8cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNjIiIGhlaWdodD0iNjIiIHJ4PSIxMCIgZmlsbD0iIzhhOGY5OCIgZmlsbC1vcGFjaXR5PSIwLjA1IiBzdHJva2U9IiM4YThmOTgiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWRhc2hhcnJheT0iNiA2Ii8+CiAgPHBhdGggZD0iTTEwIDEwIEw1NCA1NCBNNTQgMTAgTDEwIDU0IiBzdHJva2U9IiM4YThmOTgiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtZGFzaGFycmF5PSI0IDYiIHN0cm9rZS1vcGFjaXR5PSIwLjQiLz4KICA8dGV4dCB4PSIzMiIgeT0iMzgiIGZpbGw9IiM1ZjY2NzIiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGxldHRlci1zcGFjaW5nPSIwLjA4ZW0iPmxvZ288L3RleHQ+Cjwvc3ZnPgo=">
 <style>/* theme-throughline — bold ruled editorial: framed blocks stack flush and
@@ -308,6 +310,15 @@
   .layout-landing .sec + .sec {
     border-top: 0;
   }
+  /* A continuing block shares the previous block's frame: drop both sides of
+     the shared rule and the accent tick, so two blocks about one subject read
+     as one section. The pair keeps its outer rules. */
+  .layout-landing .sec.sec-continue {
+    border-top: 0;
+  }
+  .layout-landing .sec:has(+ .sec.sec-continue) {
+    border-bottom: 0;
+  }
   .layout-landing .sec-inner {
     border-left: var(--frame-w) solid var(--frame);
     border-right: var(--frame-w) solid var(--frame);
@@ -321,6 +332,9 @@
     height: 5px;
     background: var(--accent);
     pointer-events: none;
+  }
+  .layout-landing .sec.sec-continue .sec-inner::before {
+    content: none;
   }
   .layout-landing .sec-hero .sec-inner::before,
   .layout-landing .sec-foot .sec-inner::before {
@@ -2498,6 +2512,43 @@ hr {
 .layout-landing .sec-body > :last-child {
   margin-bottom: 0;
 }
+/* Section actions sit below the columns; right aligns under the visual, left
+   under the copy. The row spans both columns when the section is a grid. */
+.layout-landing .sec-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  margin-top: 28px;
+}
+.layout-landing .sec-actions-right {
+  justify-content: flex-end;
+}
+/* Points variant: the compact accent-dash list used by project blocks. */
+.layout-landing .sec-points {
+  display: grid;
+  gap: 9px;
+  max-width: 42em;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-landing .sec-points li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.layout-landing .sec-points li::before {
+  content: "";
+  position: absolute;
+  top: 0.66em;
+  left: 0;
+  width: 8px;
+  height: 2px;
+  background: var(--accent);
+}
 
 /* ---------- two-column sections ----------
    The reading line stays left; the aside gives the right half real weight.
@@ -2655,15 +2706,21 @@ hr {
 .site-logo {
   display: inline-flex;
   flex: none;
-  width: 24px;
   height: 24px;
 }
+/* The square theme mark keeps the 24px box; a page logo may be a wide
+   wordmark, so the image keeps its aspect ratio at the header height. */
 .site-logo svg,
 .site-logo img {
   display: block;
-  width: 100%;
   height: 100%;
   object-fit: contain;
+}
+.site-logo svg {
+  width: 24px;
+}
+.site-logo img {
+  width: auto;
 }
 .site-brand:hover,
 .site-nav a:hover,

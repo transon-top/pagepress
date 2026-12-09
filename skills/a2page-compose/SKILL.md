@@ -15,7 +15,7 @@ Input is a request or source material; the only output is `data.json` (plus `out
 
 - Report pages: `${CLAUDE_SKILL_DIR}/../a2page/contracts/page.schema.json`; `$defs.Block.oneOf` is the block allowlist
 - Landing pages: `${CLAUDE_SKILL_DIR}/../a2page/contracts/landing.schema.json`; set `layout: "landing"` at the top level
-- Both schemas are owned by the family umbrella skill `a2page`, and compose and render read the same files; do not store copies
+- Both schemas are owned by the family umbrella skill `a2page`; render seeds a project copy at `.a2page/landing.schema.json` on the first landing render. When that file exists, compose against it (the project may have narrowed the contract); otherwise use the skill's file
 
 Schema validation happens at render time. Write against the schema here and run `tools/lint.mjs` when done. Every error points at `/blocks/<i>`, naming the block and field.
 
@@ -60,7 +60,7 @@ Write the key fields per this table:
 | `title` | Required, schema ≤60 characters; rendered as both `<title>` and the body h1 |
 | `description` | Required, schema 40–160 characters; rendered as meta description and og:description |
 | `layout` | Optional (default report page). Landing pages set `"landing"`, enabling the big-section shell and landing-only blocks; report pages using it are rejected by the schema |
-| `header` | `layout: "landing"` only, optional: `brand` required; `logo`, `logoOnly`, `href`, `nav` (≤4 in-page links), `cta` optional; renders as a sticky header styled by the theme |
+| `header` | `layout: "landing"` only, optional: `brand` required; `logo`, `favicon`, `logoOnly`, `href`, `nav` (≤4 in-page links), `cta` optional; renders as a sticky header styled by the theme |
 | `splash` | `layout: "landing"` only, optional boolean: brand-homepage style with no hero or subtitle; the first section fills the viewport and its title is screen-reader-only |
 | `hero` | `layout: "landing"` only, required unless `splash` is true: `cta` (the single primary button), `secondary` (optional text link), `proof`, `width`, `media` |
 | `subtitle` | Required on landing pages unless `splash` is true, rendered under the h1; optional on report pages |
@@ -145,7 +145,7 @@ These blocks do not belong to report pages; the schema's `LandingBlock` allows t
 | `faq` | `title`, `lead`, `items`: `q` / `a` | Objections, 4–6 items |
 | `cta` | `title`, `text`, `action`, `note` | Closing action, exactly one and the final block |
 | `project` | `kicker`, `name`, `tagline`, `lead`, `inlineCode`, `points`, `meta`, `actions`, `shots`, `continues` | One side project: copy left, screenshots right; `actions` are `{label, href, style: "btn"｜"link"}`, `shots` are image blocks, 1–3; `continues: true` joins this block to the previous one. Splash pages only in practice |
-| Page `header` | `brand`, `logo`, `logoOnly`, `href`, `nav`, `cta` | Optional header. `logo` is an optional brand mark, inlined per image rules and also used as the favicon; omit it to use the theme logo. `logoOnly: true` shows the mark alone, with `brand` as the accessible name (requires `logo`). Hidden in print |
+| Page `header` | `brand`, `logo`, `logoOnly`, `href`, `nav`, `cta` | Optional header. `logo` is an optional brand mark, inlined per image rules and also used as the favicon unless `favicon` overrides it; omit both to use the theme logo. A wide wordmark keeps its aspect ratio at the header height. `logoOnly: true` shows the mark alone, with `brand` as the accessible name (requires `logo`). Hidden in print |
 | Page `hero` | `cta`, `secondary`, `proof`, `width`, `media` | First screen; `cta` is the single primary button, `secondary` an optional text link; centered without `media`, text left / visual right with it |
 
 `width` ranges 640–1600 and defaults to 1120; it sets the section content width, with 24px added on each side for the rails. Use one width across the page so the rails stay continuous. Fields and beats are in `references/genres/landing.md`.

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-print-title="A2Page" data-print-date="2026-12-08">
+<html lang="en" data-print-title="A2Page" data-print-date="2026-12-09">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,7 +13,7 @@
 <meta name="twitter:title" content="A2Page — one JSON in, one finished page out">
 <meta name="twitter:description" content="A splash landing demo for A2Page: mark, one action, and a project showcase with phone screenshots. One file, no runtime dependencies.">
 <meta name="html-created" content="2026-12-08">
-<meta name="html-updated" content="2026-12-08">
+<meta name="html-updated" content="2026-12-09">
 <meta name="content-hash" content="e6e1ab14fdc2029d">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiBmb250LWZhbWlseT0iLWFwcGxlLXN5c3RlbSwgQmxpbmtNYWNTeXN0ZW1Gb250LCAnUGluZ0ZhbmcgU0MnLCAnTm90byBTYW5zIFNDJywgc2Fucy1zZXJpZiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJsb2dvIHBsYWNlaG9sZGVyIj4KICA8cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNjIiIGhlaWdodD0iNjIiIHJ4PSIxMCIgZmlsbD0iIzhhOGY5OCIgZmlsbC1vcGFjaXR5PSIwLjA1IiBzdHJva2U9IiM4YThmOTgiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWRhc2hhcnJheT0iNiA2Ii8+CiAgPHBhdGggZD0iTTEwIDEwIEw1NCA1NCBNNTQgMTAgTDEwIDU0IiBzdHJva2U9IiM4YThmOTgiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtZGFzaGFycmF5PSI0IDYiIHN0cm9rZS1vcGFjaXR5PSIwLjQiLz4KICA8dGV4dCB4PSIzMiIgeT0iMzgiIGZpbGw9IiM1ZjY2NzIiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGxldHRlci1zcGFjaW5nPSIwLjA4ZW0iPmxvZ288L3RleHQ+Cjwvc3ZnPgo=">
 <style>/* theme-throughline — bold ruled editorial: framed blocks stack flush and
@@ -310,6 +310,15 @@
   .layout-landing .sec + .sec {
     border-top: 0;
   }
+  /* A continuing block shares the previous block's frame: drop both sides of
+     the shared rule and the accent tick, so two blocks about one subject read
+     as one section. The pair keeps its outer rules. */
+  .layout-landing .sec.sec-continue {
+    border-top: 0;
+  }
+  .layout-landing .sec:has(+ .sec.sec-continue) {
+    border-bottom: 0;
+  }
   .layout-landing .sec-inner {
     border-left: var(--frame-w) solid var(--frame);
     border-right: var(--frame-w) solid var(--frame);
@@ -323,6 +332,9 @@
     height: 5px;
     background: var(--accent);
     pointer-events: none;
+  }
+  .layout-landing .sec.sec-continue .sec-inner::before {
+    content: none;
   }
   .layout-landing .sec-hero .sec-inner::before,
   .layout-landing .sec-foot .sec-inner::before {
@@ -2500,6 +2512,43 @@ hr {
 .layout-landing .sec-body > :last-child {
   margin-bottom: 0;
 }
+/* Section actions sit below the columns; right aligns under the visual, left
+   under the copy. The row spans both columns when the section is a grid. */
+.layout-landing .sec-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  margin-top: 28px;
+}
+.layout-landing .sec-actions-right {
+  justify-content: flex-end;
+}
+/* Points variant: the compact accent-dash list used by project blocks. */
+.layout-landing .sec-points {
+  display: grid;
+  gap: 9px;
+  max-width: 42em;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-landing .sec-points li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.layout-landing .sec-points li::before {
+  content: "";
+  position: absolute;
+  top: 0.66em;
+  left: 0;
+  width: 8px;
+  height: 2px;
+  background: var(--accent);
+}
 
 /* ---------- two-column sections ----------
    The reading line stays left; the aside gives the right half real weight.
@@ -2657,15 +2706,21 @@ hr {
 .site-logo {
   display: inline-flex;
   flex: none;
-  width: 24px;
   height: 24px;
 }
+/* The square theme mark keeps the 24px box; a page logo may be a wide
+   wordmark, so the image keeps its aspect ratio at the header height. */
 .site-logo svg,
 .site-logo img {
   display: block;
-  width: 100%;
   height: 100%;
   object-fit: contain;
+}
+.site-logo svg {
+  width: 24px;
+}
+.site-logo img {
+  width: auto;
 }
 .site-brand:hover,
 .site-nav a:hover,
@@ -3284,6 +3339,35 @@ html:has(.site-head) {
 .layout-landing.layout-splash .sec:not(.sec-cta) .sec-head {
   text-align: center;
 }
+/* Split sections are content, not the wordmark: keep their reading column
+   left-aligned so lists and code sit on the same edge as project copy. */
+.layout-landing.layout-splash .sec.sec-split .sec-main,
+.layout-landing.layout-splash .sec.sec-split .sec-body {
+  align-items: flex-start;
+}
+.layout-landing.layout-splash .sec.sec-split .sec-head {
+  text-align: left;
+}
+/* Wide media scrolls inside its own box. Without a column width these blocks
+   size to max-content, overflow the viewport and get clipped by the page's
+   overflow-x: clip before their own overflow-x: auto can ever scroll. */
+.layout-landing.layout-splash .sec :is(.code, .diagram, .flow, .plot, .asy, .tikz, .chart-figure, .formula, .table-wrap) {
+  width: 100%;
+}
+/* Below the split breakpoint the section stacks; base landing.css keeps the
+   aside at align-self: start, which would shrink-wrap it to the chart's
+   intrinsic width instead of the column. */
+@media (max-width: 959.98px) {
+  .layout-landing.layout-splash .sec.sec-split .sec-aside {
+    align-self: stretch;
+  }
+  /* A phone column would scale the chart down until its labels are
+     unreadable; keep the built size and let the box scroll sideways. */
+  .layout-landing.layout-splash .plot-scroll > svg {
+    width: auto;
+    max-width: none;
+  }
+}
 .layout-landing.layout-splash .sec:not(.sec-cta) .image {
   width: 100%;
   margin: 0;
@@ -3297,7 +3381,7 @@ html:has(.site-head) {
    content width. */
 @media screen and (min-width: 960px) {
   .layout-landing.layout-splash .sec:not(.sec-cta) .image img {
-    max-width: 760px;
+    max-width: 560px;
   }
 }
 /* A trailing cta introduces the next destination; it stays a compact closing

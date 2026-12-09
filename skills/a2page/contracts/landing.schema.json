@@ -87,7 +87,11 @@
         "href": {"$ref": "#/$defs/Href", "description": "Where the brand points; defaults to #page-title."},
         "logo": {
           "$ref": "https://raw.githubusercontent.com/transon-top/pagepress/main/skills/a2page/contracts/page.schema.json#/$defs/ImageSrc",
-          "description": "Optional brand mark for the header. Local paths are inlined like image blocks; omit to use the theme logo."
+          "description": "Optional brand mark for the header. Local paths are inlined like image blocks; omit to use the theme logo. A wide wordmark keeps its aspect ratio, sized to the header height."
+        },
+        "favicon": {
+          "$ref": "https://raw.githubusercontent.com/transon-top/pagepress/main/skills/a2page/contracts/page.schema.json#/$defs/ImageSrc",
+          "description": "Optional site icon, inlined like the header logo but not shown in the bar. Defaults to header.logo, then the theme logo."
         },
         "logoOnly": {
           "type": "boolean",
