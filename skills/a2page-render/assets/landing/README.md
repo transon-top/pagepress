@@ -2,6 +2,8 @@
 
 Pages with `layout: "landing"` use the contracts and styles here; report pages do not read this directory.
 
+The first landing render in a project seeds `<project root>/.a2page/` with copies of `landing.css`, `splash.css`, `components/`, `themes/`, and the landing schema; later renders prefer those copies per file and fall back here. Renders whose data lives inside the skill (the samples below, the gallery commands) skip seeding, so maintainers always exercise the live assets in this checkout.
+
 | File | Purpose |
 | --- | --- |
 | `landing.css` | Section skeleton (width, rhythm, centering, split/flip), header skeleton (sticky, width, wrapping), hero, CTA, FAQ, print degradation; concatenated only for landing pages |

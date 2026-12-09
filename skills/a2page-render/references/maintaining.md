@@ -45,7 +45,7 @@ done
 rm -f <skill dir>/assets/gallery/case-*.json
 ```
 
-Case pages use the throughline theme by default; the landing page also ships `case-landing-forest.html` and `case-landing-blue.html`, the same sample in other themes for side-by-side comparison. Landing cases automatically use the landing schema, templates, and styles. The "Content design cases" card in the gallery links to them.
+Case pages use the throughline theme by default; the landing page also ships `case-landing-forest.html` and `case-landing-blue.html`, the same sample in other themes for side-by-side comparison. Landing cases automatically use the landing schema, templates, and styles. The "Content design cases" card in the gallery links to them. Data under the skill directory skips the project-workspace seed, so these commands always read the assets in this checkout; a project's `.a2page/` copy is independent and only refreshes when that directory is deleted.
 
 `assets/gallery/*.html` is committed; after regeneration the diff should contain only expected changes (`html-updated` changes on every rebuild, which is normal) — this doubles as a regression check for template changes. The gallery includes `plot`, `tikz`, and `asy` samples, so the build machine needs gnuplot, asy, latex, dvisvgm, and circuitikz.
 
