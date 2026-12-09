@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Render validated page JSON into one self-contained HTML file.
-import {readFile, writeFile, mkdir, readdir, stat, cp} from 'node:fs/promises';
+import {readFile, writeFile, mkdir, readdir, stat} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
@@ -49,11 +49,7 @@ const isIndexColumn = (head) => INDEX_HEAD.test(String(head ?? '').trim());
 // load MathJax or pele.
 const hasBlockType = (blocks, type) =>
   (blocks ?? []).some(
-    (block) =>
-      block?.type === type ||
-      hasBlockType(block?.blocks, type) ||
-      (block?.aside ? hasBlockType([block.aside], type) : false) ||
-      (block?.media ? hasBlockType([block.media], type) : false),
+    (block) => block?.type === type || hasBlockType(block?.blocks, type),
   );
 
 // Plot legends can typeset series labels with the same MathJax renderer.
@@ -61,14 +57,11 @@ const hasPlotTex = (blocks) =>
   (blocks ?? []).some(
     (block) =>
       (block?.type === 'plot' && block.series?.some((series) => series.tex)) ||
-      hasPlotTex(block?.blocks) ||
-      (block?.aside ? hasPlotTex([block.aside]) : false) ||
-      (block?.media ? hasPlotTex([block.media]) : false),
+      hasPlotTex(block?.blocks),
   );
 
-// Landing asides and hero media are blocks too; build-time renderers must see
-// them, but they are not top-level page blocks.
-const rootBlocks = (page) => [page.hero?.media, ...(page.blocks ?? [])].filter(Boolean);
+// Top-level page blocks; each renderer walks nested blocks itself.
+const rootBlocks = (page) => page.blocks ?? [];
 
 async function renderPlots(page) {
   const {ensureGnuplot, renderPlot} = await import('./plot.mjs');
@@ -83,11 +76,8 @@ async function renderPlots(page) {
         }
       }
       if (Array.isArray(block.blocks)) await walk(block.blocks, `${at}/${i}/blocks`);
-      if (block.aside) await walk([block.aside], `${at}/${i}/aside`);
-      if (block.media) await walk([block.media], `${at}/${i}/media`);
     }
   };
-  if (page.hero?.media) await walk([page.hero.media], '/hero/media');
   await walk(page.blocks, '/blocks');
 }
 
@@ -106,11 +96,8 @@ async function renderAsyFigures(page) {
         }
       }
       if (Array.isArray(block.blocks)) await walk(block.blocks, `${at}/${i}/blocks`);
-      if (block.aside) await walk([block.aside], `${at}/${i}/aside`);
-      if (block.media) await walk([block.media], `${at}/${i}/media`);
     }
   };
-  if (page.hero?.media) await walk([page.hero.media], '/hero/media');
   await walk(page.blocks, '/blocks');
 }
 
@@ -129,11 +116,8 @@ async function renderTikzFigures(page) {
         }
       }
       if (Array.isArray(block.blocks)) await walk(block.blocks, `${at}/${i}/blocks`);
-      if (block.aside) await walk([block.aside], `${at}/${i}/aside`);
-      if (block.media) await walk([block.media], `${at}/${i}/media`);
     }
   };
-  if (page.hero?.media) await walk([page.hero.media], '/hero/media');
   await walk(page.blocks, '/blocks');
 }
 
@@ -151,11 +135,8 @@ async function renderDiagrams(page) {
         }
       }
       if (Array.isArray(block.blocks)) walk(block.blocks, `${at}/${i}/blocks`);
-      if (block.aside) walk([block.aside], `${at}/${i}/aside`);
-      if (block.media) walk([block.media], `${at}/${i}/media`);
     });
   };
-  if (page.hero?.media) walk([page.hero.media], '/hero/media');
   walk(page.blocks, '/blocks');
 }
 
@@ -180,11 +161,8 @@ function renderPlotLegends(page, math) {
         });
       }
       if (Array.isArray(block.blocks)) walk(block.blocks, `${at}/${i}/blocks`);
-      if (block.aside) walk([block.aside], `${at}/${i}/aside`);
-      if (block.media) walk([block.media], `${at}/${i}/media`);
     });
   };
-  if (page.hero?.media) walk([page.hero.media], '/hero/media');
   walk(page.blocks, '/blocks');
 }
 
@@ -199,11 +177,8 @@ function renderFormulas(page, math) {
         }
       }
       if (Array.isArray(block.blocks)) walk(block.blocks, `${at}/${i}/blocks`);
-      if (block.aside) walk([block.aside], `${at}/${i}/aside`);
-      if (block.media) walk([block.media], `${at}/${i}/media`);
     });
   };
-  if (page.hero?.media) walk([page.hero.media], '/hero/media');
   walk(page.blocks, '/blocks');
 }
 
@@ -211,56 +186,10 @@ function renderFormulas(page, math) {
 // needs no copying or per-project setup.
 const SKILL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_WORKSPACE = path.join(SKILL_DIR, 'assets', 'scaffold');
-const LANDING_DIR = path.join(SKILL_DIR, 'assets', 'landing');
 // The data contract is owned by the family umbrella skill (sibling directory),
-// so compose, render, and custom workspaces all read the same two schemas.
+// so compose, render, and custom workspaces all read the same schema.
 const CONTRACTS_DIR = path.resolve(SKILL_DIR, '..', 'a2page', 'contracts');
 const REPORT_SCHEMA = path.join(CONTRACTS_DIR, 'page.schema.json');
-const LANDING_SCHEMA = path.join(CONTRACTS_DIR, 'landing.schema.json');
-
-// Landing pages seed a project-local workspace on their first render: the
-// schema, styles, and templates land in <project root>/.a2page/, and later
-// renders prefer those copies. The project owns them from then on, so skill
-// updates never overwrite local edits; the skill assets stay the fallback for
-// anything the project does not provide.
-const PROJECT_DIR = '.a2page';
-const PROJECT_README = `# .a2page
-
-Project-local copy of the landing assets, installed by the a2page renderer on
-the first landing render. Rendering prefers these files over the skill's:
-
-- landing.schema.json
-- page.schema.json
-- landing/landing.css
-- landing/splash.css
-- landing/components/*.eta
-- landing/themes/*.css
-
-Edit them here; the skill's own landing assets are never modified and remain
-the fallback. Skill upgrades do not overwrite this directory. Delete it to
-install a fresh copy on the next render (local edits are lost).
-`;
-
-function projectRootOf(dataDir) {
-  for (let dir = dataDir; ; dir = path.dirname(dir)) {
-    if (existsSync(path.join(dir, '.git'))) return dir;
-    if (path.dirname(dir) === dir) return dataDir;
-  }
-}
-
-async function installProjectLanding(projectDir) {
-  const landingDir = path.join(projectDir, 'landing');
-  await mkdir(landingDir, {recursive: true});
-  await Promise.all([
-    cp(path.join(LANDING_DIR, 'landing.css'), path.join(landingDir, 'landing.css')),
-    cp(path.join(LANDING_DIR, 'splash.css'), path.join(landingDir, 'splash.css')),
-    cp(path.join(LANDING_DIR, 'components'), path.join(landingDir, 'components'), {recursive: true}),
-    cp(path.join(LANDING_DIR, 'themes'), path.join(landingDir, 'themes'), {recursive: true}),
-    cp(LANDING_SCHEMA, path.join(projectDir, 'landing.schema.json')),
-    cp(REPORT_SCHEMA, path.join(projectDir, 'page.schema.json')),
-  ]);
-  await writeFile(path.join(projectDir, 'README.md'), PROJECT_README);
-}
 
 const USAGE = `Usage: node render.mjs [<workspace>] --data <file> [--out <file>] [--schema <file>] [--theme <name|file>]
 
@@ -285,17 +214,7 @@ theme.css (tokens of older workspaces still live there).
 
 --schema swaps the data contract; the default is the sibling a2page skill's
 contracts/page.schema.json (a page.schema.json inside a custom workspace takes
-precedence). Data with layout=landing automatically uses
-contracts/landing.schema.json and landing.css, plus
-assets/landing/themes/<theme file name> when present (otherwise the landing
-page uses the neutral skeleton).
-
-The first landing render in a project copies landing.schema.json,
-page.schema.json (the generic Block allowlist), and
-landing/{landing.css,splash.css,components/,themes/} into
-<project root>/.a2page/ (the nearest .git ancestor of the data file). Later
-renders prefer those project files; the skill's copies remain the fallback,
-so landing customization stays in the project.
+precedence).
 
 <workspace> is only needed when changing templates, styles, or components;
 pass a copy of scaffold as the first positional argument:
@@ -365,11 +284,6 @@ async function inlineImages(node, root, label) {
 
   if (node.type === 'image' && typeof node.src === 'string') {
     node.src = await inlineImageSrc(node.src, root, label);
-  }
-  if (node.type === 'logos' && Array.isArray(node.items)) {
-    for (const item of node.items) {
-      if (typeof item.src === 'string') item.src = await inlineImageSrc(item.src, root, 'logos');
-    }
   }
 
   for (const value of Object.values(node)) {
@@ -448,12 +362,9 @@ function prepareAnnotations(page) {
         block.noteList = noteList;
       }
       if (Array.isArray(block.blocks)) walk(block.blocks, `${at}/${i}/blocks`);
-      if (block.aside) walk([block.aside], `${at}/${i}/aside`);
-      if (block.media) walk([block.media], `${at}/${i}/media`);
     }
   };
 
-  if (page.hero?.media) walk([page.hero.media], '/hero/media');
   walk(page.blocks, '/blocks');
 }
 
@@ -511,35 +422,9 @@ function diagnoseBlocks(page, rootSchema, ajv, sharedSchema = null) {
   };
 
   const errors = [];
-  const landing = page.layout === 'landing';
-  // Read the top-level allowlist from the active schema so project-added
-  // landing types are diagnosed correctly; the fallback covers schemas
-  // without the usual LandingBlock definition.
-  const landingTypes = new Set();
-  for (const branch of rootSchema.$defs?.LandingBlock?.oneOf ?? []) {
-    const name = branch.$ref?.match(/^#\/\$defs\/(.+)$/)?.[1];
-    const type = name && rootSchema.$defs?.[name]?.properties?.type?.const;
-    if (typeof type === 'string') landingTypes.add(type);
-  }
-  if (!landingTypes.size) {
-    for (const type of ['section', 'proof', 'logos', 'quote', 'faq', 'project', 'cta']) landingTypes.add(type);
-  }
-  const topLanding = [...landingTypes].join(' / ');
-  const visit = (block, path, top = false) => {
+  const visit = (block, path) => {
     if (!block || typeof block !== 'object' || !block.type) {
       errors.push(`  ${path}: missing type`);
-      return;
-    }
-    if (landing && top && !landingTypes.has(block.type)) {
-      errors.push(`  ${path}: landing pages accept only ${topLanding} at the top level; put generic blocks in section.blocks`);
-      return;
-    }
-    if (landing && !top && landingTypes.has(block.type)) {
-      errors.push(`  ${path}: landing blocks cannot nest; move it to the top level`);
-      return;
-    }
-    if (!landing && landingTypes.has(block.type)) {
-      errors.push(`  ${path}: ${block.type} is only for pages with layout: landing`);
       return;
     }
     const name = byType.get(block.type);
@@ -562,11 +447,8 @@ function diagnoseBlocks(page, rootSchema, ajv, sharedSchema = null) {
     if (Array.isArray(block.blocks)) {
       block.blocks.forEach((child, i) => visit(child, `${path}/blocks/${i}`));
     }
-    if (block.aside) visit(block.aside, `${path}/aside`);
-    if (block.media) visit(block.media, `${path}/media`);
   };
-  if (page.hero?.media) visit(page.hero.media, '/hero/media');
-  (page.blocks ?? []).forEach((block, i) => visit(block, `/blocks/${i}`, true));
+  (page.blocks ?? []).forEach((block, i) => visit(block, `/blocks/${i}`));
 
   return {errors, types: [...byType.keys()]};
 }
@@ -605,35 +487,11 @@ async function main() {
     throw new Error(`Data unreadable: ${dataPath} (${error.code ?? error.message}); pass the data file with --data`);
   });
   const page = JSON.parse(dataRaw);
-  const landing = page.layout === 'landing';
-  // Landing pages seed <project root>/.a2page/ on first render and prefer
-  // their copies afterwards. The skill's own samples and gallery renders must
-  // keep reading live skill assets, or a stale copy would hide template
-  // changes. A failed install must not block the render.
-  const insideSkillDir = dataPath === SKILL_DIR || dataPath.startsWith(SKILL_DIR + path.sep);
-  const projectRoot = landing && !insideSkillDir ? projectRootOf(path.dirname(dataPath)) : null;
-  const projectDir = projectRoot ? path.join(projectRoot, PROJECT_DIR) : null;
-  const projectLandingDir = projectDir ? path.join(projectDir, 'landing') : null;
-  if (landing && projectDir && !existsSync(projectDir)) {
-    try {
-      await installProjectLanding(projectDir);
-      console.log(`Installed project landing workspace: ${projectDir}`);
-    } catch (error) {
-      console.warn(`Could not install project landing workspace at ${projectDir}: ${error.message}; using the skill's landing assets.`);
-    }
-  }
-  // Landing pages have their own contract and stylesheet; report pages use the
-  // scaffold schema and never load landing.css.
   // A custom workspace may ship its own report schema; otherwise the shared
-  // contract from the umbrella skill applies. Landing pages use the project's
-  // landing contract when installed, then the shared one, unless --schema
-  // overrides both.
+  // contract from the umbrella skill applies.
   const workspaceSchema = path.join(root, 'page.schema.json');
-  const projectSchema = projectDir && path.join(projectDir, 'landing.schema.json');
   const schemaPath = path.resolve(
-    opts.schema ?? (landing
-      ? (projectSchema && existsSync(projectSchema) ? projectSchema : LANDING_SCHEMA)
-      : existsSync(workspaceSchema) ? workspaceSchema : REPORT_SCHEMA),
+    opts.schema ?? (existsSync(workspaceSchema) ? workspaceSchema : REPORT_SCHEMA),
   );
   const [schema, styles] = await Promise.all([
     readFile(schemaPath, 'utf8').then(JSON.parse),
@@ -643,55 +501,13 @@ async function main() {
     if (opts.theme) throw new Error(`Theme unreadable: ${themePath} (${error.code ?? error.message})`);
     return null; // legacy workspace: tokens still live inside theme.css
   });
-  // Project copies win per file; anything absent falls back to the skill.
-  const landingAsset = (name) =>
-    projectLandingDir && existsSync(path.join(projectLandingDir, name))
-      ? path.join(projectLandingDir, name)
-      : path.join(LANDING_DIR, name);
-  const landingCssPath = landingAsset('landing.css');
-  const landingCss = landing
-    ? await readFile(landingCssPath, 'utf8').catch((error) => {
-        throw new Error(`Landing stylesheet unreadable: ${landingCssPath} (${error.code ?? error.message})`);
-      })
-    : '';
-  // Landing layout decoration lives with the landing assets, matched by
-  // theme file name. Report pages never load it; a theme without the file
-  // gets the neutral landing skeleton from landing.css.
-  const landingThemePath = path.join(landingAsset('themes'), path.basename(themePath));
-  const landingThemeCss = landing
-    ? await readFile(landingThemePath, 'utf8').catch((error) => {
-        if (error.code === 'ENOENT') return '';
-        throw new Error(`Landing theme unreadable: ${landingThemePath} (${error.code ?? error.message})`);
-      })
-    : '';
-  // Splash pages add one stylesheet for the hero-less first screen and the
-  // project showcase; it loads after landing.css so its layout overrides win.
-  const splashCssPath = landingAsset('splash.css');
-  const splashCss = landing && page.splash
-    ? await readFile(splashCssPath, 'utf8').catch((error) => {
-        throw new Error(`Splash stylesheet unreadable: ${splashCssPath} (${error.code ?? error.message})`);
-      })
-    : '';
-  const css = [themeCss, landingThemeCss, styles, landingCss, splashCss].filter(Boolean).join('\n');
+  const css = [themeCss, styles].filter(Boolean).join('\n');
 
   const ajv = new Ajv2020({allErrors: true, strict: false});
   addFormats(ajv);
-  // The landing schema references the generic Block/Link/Label definitions
-  // from the scaffold schema by $id, so both must be registered.
-  let sharedSchema = null;
-  if (landing) {
-    // The landing contract references page.schema.json by $id, so the shared
-    // copy must be the one the project may have extended with components.
-    const projectShared = projectDir && path.join(projectDir, 'page.schema.json');
-    const sharedPath = projectShared && existsSync(projectShared)
-      ? projectShared
-      : existsSync(workspaceSchema) ? workspaceSchema : REPORT_SCHEMA;
-    sharedSchema = JSON.parse(await readFile(sharedPath, 'utf8'));
-    ajv.addSchema(sharedSchema);
-  }
   const validate = ajv.compile(schema);
   if (!validate(page)) {
-    const {errors: blockErrors, types} = diagnoseBlocks(page, schema, ajv, sharedSchema);
+    const {errors: blockErrors, types} = diagnoseBlocks(page, schema, ajv);
     const general = blockErrors.length
       ? (validate.errors ?? []).filter(
           (e) => !/^\/blocks(\/|$)/.test(e.instancePath) && !/^must match "(then|else)" schema$/.test(e.message),
@@ -729,15 +545,9 @@ async function main() {
   // the exported JSON stays portable and identical to what was validated.
   const pageForData = structuredClone(page);
   prepareAnnotations(page);
-  const toc = landing ? [] : collectToc(page);
+  const toc = collectToc(page);
 
   await inlineImages(page, imageRoot, imageRootLabel);
-  if (page.header && typeof page.header.logo === 'string') {
-    page.header.logo = await inlineImageSrc(page.header.logo, imageRoot, 'header.logo');
-  }
-  if (page.header && typeof page.header.favicon === 'string') {
-    page.header.favicon = await inlineImageSrc(page.header.favicon, imageRoot, 'header.favicon');
-  }
 
   const hasPlot = hasBlockType(rootBlocks(page), 'plot');
   const hasFormula = hasBlockType(rootBlocks(page), 'formula');
@@ -759,9 +569,8 @@ async function main() {
   }
 
   const eta = new Eta({autoEscape: true, cache: false});
-  // Landing templates live outside the scaffold. Preload every .eta by name
-  // into one store so includes resolve across both directories without
-  // duplicating the shared block templates.
+  // Preload every .eta by name into one store so includes resolve without a
+  // single views directory.
   eta.resolvePath = null;
   const loadTemplates = async (dir) => {
     for (const file of await readdir(dir)) {
@@ -771,25 +580,11 @@ async function main() {
     }
   };
   await loadTemplates(componentsDir);
-  if (landing) {
-    await loadTemplates(path.join(LANDING_DIR, 'components'));
-    // Project templates load last so they win per file and keep the skill's
-    // versions as the fallback for anything deleted locally.
-    const projectComponents = projectLandingDir && path.join(projectLandingDir, 'components');
-    if (projectComponents && existsSync(projectComponents)) await loadTemplates(projectComponents);
-  }
-  // header.favicon wins over the header logo, which doubles as the favicon
-  // when it was inlined as a data URI; otherwise the theme logo becomes the
-  // favicon. The icon document
+  // The theme logo becomes the favicon. The icon document
   // has no page CSS, so the tokens its shapes use are declared inside it:
   // light values by default, dark values under the OS color scheme. Browsers
   // that ignore media queries in SVG favicons (Safari) keep the light version.
-  let favicon;
-  if (page.header && /^data:image\//i.test(page.header.favicon || '')) {
-    favicon = page.header.favicon;
-  } else if (page.header && /^data:image\//i.test(page.header.logo || '')) {
-    favicon = page.header.logo;
-  } else {
+  const favicon = (() => {
     const tokensOf = (text) => {
       const map = new Map();
       for (const [, name, value] of text.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) {
@@ -805,9 +600,9 @@ async function main() {
     const declare = (map) =>
       usedTokens.map((name) => `--${name}:${map.get(name) ?? lightTokens.get(name) ?? '#1a160f'}`).join(';');
     const iconStyle = `<style>:root{${declare(lightTokens)}}@media(prefers-color-scheme:dark){:root{${declare(darkTokens)}}}</style>`;
-    favicon = `data:image/svg+xml,${encodeURIComponent(logo.replace(/^(<svg[^>]*>)/, `$1${iconStyle}`))}`;
-  }
-  const html = eta.render(landing ? 'landing-page' : 'page', {page, css, chart: renderChart, highlight: highlightCode, isIndexColumn, toc, mathDefs, printDate, theme: themeName, favicon, created, buildDate, dataHash});
+    return `data:image/svg+xml,${encodeURIComponent(logo.replace(/^(<svg[^>]*>)/, `$1${iconStyle}`))}`;
+  })();
+  const html = eta.render('page', {page, css, chart: renderChart, highlight: highlightCode, isIndexColumn, toc, mathDefs, printDate, theme: themeName, favicon, created, buildDate, dataHash});
 
   // Only fetched references break the single-file promise; a canonical or
   // og:url link is metadata, not a resource, so it does not count.

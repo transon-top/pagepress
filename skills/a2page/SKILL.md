@@ -2,7 +2,7 @@
 name: a2page
 argument-hint: '[page request / data.json] [--out <file>] [--theme <theme>]'
 description: >-
-  Generate a single-file static HTML page (A2Page family entry point): the model writes JSON only, and fixed Eta templates plus a schema allowlist render it into a self-contained page (inline CSS, build-time SVG, no external links, no runtime dependencies). Use for static reports, explainers, data pages, study notes, technical blogs, technical history, science explainers, landing pages, and research/comparison reports (tool selection, option trade-offs, knowledge comparisons); for TeX formulas (math/chemistry/physics), Mermaid diagrams (flowchart, sequence, ER, timeline, mind map), function plots (y=f(x), sampled by gnuplot), circuit diagrams (series/parallel, AC, meters, CircuiTikZ), textbook force/pulley/spring diagrams (TikZ), complex physics vector figures (Asymptote), or printing/exporting an A4 paper-style PDF. Compose content with a2page-compose; render with a2page-render.
+  Generate a single-file static HTML page (A2Page family entry point): the model writes JSON only, and fixed Eta templates plus a schema allowlist render it into a self-contained page (inline CSS, build-time SVG, no external links, no runtime dependencies). Use for static reports, explainers, data pages, study notes, technical blogs, technical history, science explainers, and research/comparison reports (tool selection, option trade-offs, knowledge comparisons); for TeX formulas (math/chemistry/physics), Mermaid diagrams (flowchart, sequence, ER, timeline, mind map), function plots (y=f(x), sampled by gnuplot), circuit diagrams (series/parallel, AC, meters, CircuiTikZ), textbook force/pulley/spring diagrams (TikZ), complex physics vector figures (Asymptote), or printing/exporting an A4 paper-style PDF. Compose content with a2page-compose; render with a2page-render.
 ---
 
 # A2Page
@@ -17,7 +17,7 @@ Turn a page request into one self-contained HTML page. The family has three skil
 | `a2page-render` | `data.json` → HTML | Schema validation, template rendering, formulas/charts/vector figures, themes, print |
 | `a2page` (this skill) | Routing and delivery | Chain the workflow, own the contracts, accept end to end |
 
-The two JSON Schemas under `contracts/` are the only contracts: `page.schema.json` for report pages and `landing.schema.json` for landing pages. Compose writes against them; render validates against them and installs a project-local copy of both schemas and the landing assets in `.a2page/` on a landing page's first render (see `a2page-render`).
+The JSON Schema under `contracts/` is the only contract: `page.schema.json` for report pages. Compose writes against it; render validates against it.
 
 Rendered output: CSS, images, charts, figures and formulas are all inlined at build time, with no external links. Runtime JS is limited to two fixed scripts: TOC highlighting/push drawer, and the print header plus site badge host lookup (the badge shows over HTTP(S) only and stays hidden in a local `file://` view). Every render writes an HTML file and a same-name `.json` validation snapshot (image paths stay as given).
 
@@ -53,12 +53,11 @@ Read `${CLAUDE_SKILL_DIR}/../a2page-render/SKILL.md` or invoke `a2page-render`: 
 node "${CLAUDE_SKILL_DIR}/../a2page-render/tools/render.mjs" --data <file> [--out <file>] [--theme <name|file>] [--schema <file>]
 ```
 
-Exit code 0 means the render is done. It defaults to templates and styles in `${CLAUDE_SKILL_DIR}/../a2page-render/assets/scaffold/` and schemas in `contracts/`; no scaffold copy or workspace setup is needed. Landing pages additionally seed a project-local `.a2page/` workspace on first render.
+Exit code 0 means the render is done. It defaults to templates and styles in `${CLAUDE_SKILL_DIR}/../a2page-render/assets/scaffold/` and schemas in `contracts/`; no scaffold copy or workspace setup is needed.
 
 ### 4. End-to-end acceptance
 
 - **Genre**: go through "Signs of a bad call" in `${CLAUDE_SKILL_DIR}/../a2page-compose/references/genres.md`; you can restate the `promise`
-- **Landing page**: go through the beats and hard rules in `${CLAUDE_SKILL_DIR}/../a2page-compose/references/genres/landing.md`; check desktop, phone, and print
 - **Composition**: lint exits 0
 - **Content**: go through "Pre-delivery self-check" in `${CLAUDE_SKILL_DIR}/../a2page-compose/references/content-design.md`
 - **Copy**: go through "Pre-delivery self-check" in `${CLAUDE_SKILL_DIR}/../a2page-compose/references/anti-ai-writing.md` item by item; zero hard-quota hits
@@ -69,7 +68,7 @@ Exit code 0 means the render is done. It defaults to templates and styles in `${
 
 ## See it
 
-Open `${CLAUDE_SKILL_DIR}/../a2page-render/assets/gallery/theme-throughline.html` (the default theme; `theme-forest.html` and `theme-blue.html` sit alongside with the same content in other themes and layouts). Landing case pages are `case-landing*.html`.
+Open `${CLAUDE_SKILL_DIR}/../a2page-render/assets/gallery/theme-throughline.html` (the default theme; `theme-forest.html` and `theme-blue.html` sit alongside with the same content in other themes and layouts).
 
 ## Layout
 
@@ -78,8 +77,7 @@ skills/
 ├── a2page/                 # this skill: routing + contracts
 │   ├── SKILL.md
 │   └── contracts/
-│       ├── page.schema.json
-│       └── landing.schema.json
+│       └── page.schema.json
 ├── a2page-compose/         # composition: request → data.json
 │   ├── SKILL.md
 │   ├── references/         # genres, ordering, block pragmatics, copy, block details
@@ -93,4 +91,4 @@ skills/
 
 ## Maintenance
 
-Contracts: both schemas live in `contracts/`; after a change, update compose's field notes and render's maintenance doc. Components, themes, gallery, security boundary: see `${CLAUDE_SKILL_DIR}/../a2page-render/references/maintaining.md`. Composition rules: see `${CLAUDE_SKILL_DIR}/../a2page-compose/references/`.
+Contracts: the schema lives in `contracts/`; after a change, update compose's field notes and render's maintenance doc. Components, themes, gallery, security boundary: see `${CLAUDE_SKILL_DIR}/../a2page-render/references/maintaining.md`. Composition rules: see `${CLAUDE_SKILL_DIR}/../a2page-compose/references/`.

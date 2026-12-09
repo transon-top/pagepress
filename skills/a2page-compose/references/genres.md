@@ -10,7 +10,7 @@ What question is in the reader's head when they open the page?
 | --- | --- | --- | --- |
 | Which should I pick / what is the conclusion | `report` (judgment) | Importance: conclusion first | `report` `comparison` `decision` `retro` |
 | How do I use this / how do I learn it | `learning` | Cognitive dependency: known to unknown | `notes` `reference` `howto` `tutorial` |
-| What happened next / why did it end up this way | `narrative` | Tension: scene to turn | `tech-blog` `tech-story` `science` `landing` |
+| What happened next / why did it end up this way | `narrative` | Tension: scene to turn | `tech-blog` `tech-story` `science` |
 
 Judgment answers "which one", learning answers "how do I learn it", narrative answers "what happened next". The third answer always lies in the next paragraph, so narrative cannot lead with the conclusion.
 
@@ -27,7 +27,6 @@ Look up the genre in this table and read only the matching row:
 | `tech-story` | `genres/tech-story.md`: six beats |
 | `science` | `genres/science.md`: six beats |
 | `tutorial` | `genres/tutorial.md`: six beats |
-| `landing` | `genres/landing.md`: eight beats |
 
 `tutorial` is learning but has its own beat table; `notes` / `reference` / `howto` still follow the `content-design.md` skeleton.
 

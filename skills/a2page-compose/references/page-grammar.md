@@ -66,7 +66,7 @@ Done when: every primary block exists in the schema; same-type runs stay within 
 
 - `text` carries plain text only and parses no inline markup. To emphasize a word, start a new sentence or use `heading`; for extra explanation, use `text.notes`.
 - `table` headers cannot be empty; sequence marks get their own first column with `index: true` and stay out of content cells.
-- `hero`, `section`, `proof`, `logos`, `quote`, `faq`, and `cta` belong only to `layout: "landing"` pages; a report page using them is rejected by the schema. How to lay out a landing page is in `genres/landing.md`. In a report page, put someone else's words in a `callout` with the source in the neighboring `text`'s `notes` or the `footer`; use `card` + `links` for a primary button.
+- In a report page, put someone else's words in a `callout` with the source in the neighboring `text`'s `notes` or the `footer`; use `card` + `links` for a primary button.
 
 ## Structural check
 

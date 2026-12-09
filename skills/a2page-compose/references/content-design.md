@@ -8,7 +8,7 @@ Skeletons to copy: `../a2page-render/assets/scaffold/sample-research.json` (rese
 
 One page serves one primary use. Mixing tutorial, how-to, reference, and explanation is the top cause of a muddled page (Diátaxis, the four kinds of documentation). An appendix may carry reference material, but do not teach, operate, and decide on the same page.
 
-First decide the family per `genres.md`. Judgment and learning use this table; narrative (blog, technical history, science explainer, landing page) and `tutorial` use the beat tables in `genres.md`, not this table.
+First decide the family per `genres.md`. Judgment and learning use this table; narrative (blog, technical history, science explainer) and `tutorial` use the beat tables in `genres.md`, not this table.
 
 | Genre | Reader's question | Skeleton order | Primary order | Heading style |
 | --- | --- | --- | --- | --- |

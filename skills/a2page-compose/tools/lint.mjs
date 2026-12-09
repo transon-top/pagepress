@@ -3,7 +3,7 @@
  * script checks whether the page reads well.
  *
  *   node lint.mjs <data.json> [--genre=narrative|report]
- *   Narrative genre names (tech-blog / tech-story / science / landing) count
+ *   Narrative genre names (tech-blog / tech-story / science) count
  *   as narrative.
  *
  * Every finding points at /blocks/<i>, the same coordinate system as
@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs'
 
 const FILE = process.argv.slice(2).find((a) => !a.startsWith('--'))
 const RAW_GENRE = (process.argv.find((a) => a.startsWith('--genre=')) || '').split('=')[1] || 'report'
-const NARRATIVE = ['narrative', 'tech-blog', 'tech-story', 'science', 'landing'].includes(RAW_GENRE)
+const NARRATIVE = ['narrative', 'tech-blog', 'tech-story', 'science'].includes(RAW_GENRE)
 const GENRE = NARRATIVE ? 'narrative' : 'report'
 
 const MAX = {
@@ -40,141 +40,9 @@ const CLOSING_WORDS = ['the future is bright', 'stay tuned', "let's", 'a new cha
 
 const page = JSON.parse(readFileSync(FILE, 'utf8'))
 const blocks = page.blocks || []
-const LANDING = page.layout === 'landing'
-const GENRE_LABEL = LANDING ? 'landing' : GENRE
+const GENRE_LABEL = GENRE
 const issues = []
 const add = (level, i, rule, msg, where) => issues.push({ level, i, rule, msg, where })
-
-/* `continues` joins a block to the one above it; there is nothing to join on
- * the first block. */
-if (LANDING) {
-  blocks.forEach((b, i) => {
-    if (b.continues && i === 0) {
-      add('warn', i, 'landing-continue-first', 'continues: true needs a previous block to join')
-    }
-  })
-}
-
-/* A splash page is a wordmark plus destinations, not a promise/proof/action
- * funnel: the hero and proof beats do not exist and the cta may sit before a
- * closing project showcase. Only the single action still needs checking. */
-if (LANDING && page.splash) {
-  const ctas = blocks.filter((b) => b.type === 'cta')
-  if (!ctas.length) add('warn', 0, 'splash-cta', 'Splash page is missing its cta block')
-  if (ctas.length > 1) add('warn', blocks.indexOf(ctas[1]), 'splash-cta', 'Only one cta block is allowed')
-  const warns = report()
-  process.exit(warns > 0 ? 1 : 0)
-}
-
-/* Landing pages are section stacks, not flat block streams. Check the few
- * structural promises the schema cannot see; generic rhythm rules would read
- * the section wrappers as prose and report false positives. */
-if (LANDING) {
-  const ctas = blocks.filter((b) => b.type === 'cta')
-  const proofs = blocks.filter((b) => b.type === 'proof')
-  const sections = blocks.filter((b) => b.type === 'section')
-
-  if (!sections.length) add('warn', 0, 'landing-sections', 'A landing page needs at least two sections')
-  if (sections.length === 1) add('warn', 0, 'landing-sections', 'Only one section; a landing page advances by sections')
-  if (!proofs.length) add('info', 0, 'landing-proof', 'No proof strip; the page lacks a verifiable number after the hero')
-  if (proofs.length > 1) add('warn', blocks.indexOf(proofs[1]), 'landing-proof', 'Only one proof strip is allowed')
-  if (!ctas.length) add('warn', 0, 'landing-cta', 'Landing page is missing the closing cta block')
-  if (ctas.length > 1) add('warn', blocks.indexOf(ctas[1]), 'landing-cta', 'Only one cta block is allowed')
-  if (ctas.length && blocks.at(-1).type !== 'cta') {
-    add('warn', blocks.indexOf(ctas.at(-1)), 'landing-cta-last', 'cta must be the last block; the ending keeps one action')
-  }
-
-  blocks.forEach((b, i) => {
-    if (b.type === 'section') {
-      if (!b.title && (b.layout || 'stack') !== 'center') {
-        add('warn', i, 'landing-section-title', 'Every regular landing section needs a title; a pure brand visual uses layout: center')
-      }
-      if (b.blocks.some((x) => x.type === 'heading')) {
-        add('warn', i, 'landing-nested-heading', 'Do not nest heading inside section: the section title is already the h2')
-      }
-      if (b.blocks.length > 4) {
-        add('info', i, 'landing-dense', `Section has ${b.blocks.length} blocks; landing sections read best with 4 or fewer`)
-      }
-    }
-    if (b.type === 'quote' && !b.source) {
-      add('info', i, 'landing-quote-source', 'Quote has no source; omit it unless the source is real')
-    }
-  })
-
-  /* Visual-weight ledger. Every beat is L (left), R (right), C (center) or
-   * W (full width). The template guarantees a centered hero without media;
-   * these checks stop the copy from stacking three left-heavy sections or
-   * flipping sides on every row. */
-  const WIDE = new Set([
-    'table', 'compare', 'code', 'chart', 'plot', 'image', 'diagram',
-    'asy', 'tikz', 'stats', 'flow', 'timeline'
-  ])
-  const sideOf = (b) => {
-    if (b.type === 'proof' || b.type === 'faq' || b.type === 'cta') return 'W'
-    if (b.type === 'quote') return (b.text || '').length > 120 ? 'L' : 'C'
-    if (b.type !== 'section') return 'W'
-    const layout = b.layout || (b.aside ? 'split' : 'stack')
-    if (layout === 'center') return 'C'
-    if (layout === 'split') return 'R'
-    if (layout === 'flip') return 'L'
-    const kinds = (b.blocks || []).map((x) => x.type)
-    if (kinds.some((t) => WIDE.has(t))) return 'W'
-    const steps = (b.blocks || []).find((x) => x.type === 'steps')
-    if (steps && steps.items.length >= 2 && steps.items.length <= 4) return 'W'
-    return 'L'
-  }
-
-  const heroMedia = page.hero?.media
-  if (heroMedia && ['text', 'list', 'heading', 'todo', 'divider'].includes(heroMedia.type)) {
-    add('warn', -1, 'landing-hero-media', `hero.media is ${heroMedia.type}, too light to carry the split; use image / diagram / chart / code / compare`, '/hero/media')
-  }
-  const beats = [heroMedia ? 'R' : 'C', ...blocks.map(sideOf)]
-  const n = beats.length
-
-  for (let i = 2; i < n; i++) {
-    if (beats[i] === beats[i - 1] && beats[i] === beats[i - 2] && (beats[i] === 'L' || beats[i] === 'R')) {
-      add('warn', i - 1, 'landing-balance-run',
-        `Three consecutive sections lean ${beats[i] === 'L' ? 'left' : 'right'}; switch the third side or insert a full-width/centered section`)
-    }
-  }
-
-  if (n >= 5) {
-    for (let i = 1; i < n; i++) {
-      const a = beats[i - 1]
-      const b = beats[i]
-      if ((a === 'L' && b === 'R') || (a === 'R' && b === 'L')) {
-        add('warn', i - 1, 'landing-balance-flip', 'Left and right weight flip directly; put a full-width or centered section between them')
-      }
-    }
-    const neutral = beats.filter((x) => x === 'W' || x === 'C').length
-    if (neutral < 2) {
-      add('warn', 0, 'landing-balance-rhythm', `Across ${n} beats only ${neutral} are full-width/centered; keep at least 2 so the page can breathe`)
-    }
-    if (!beats.includes('R')) {
-      add('warn', 0, 'landing-balance-right', 'No right-weighted section; let the visual sit on the right at least once')
-    }
-  }
-
-  blocks.forEach((b, i) => {
-    if (b.type !== 'section') return
-    const layout = b.layout || (b.aside ? 'split' : 'stack')
-    if (layout === 'center') {
-      const text = [b.title, b.lead, ...(b.blocks || []).map((x) => x.text || x.title || '')].join('')
-      if (text.length > 90) {
-        add('warn', i, 'landing-center-long', `Centered section runs ${text.length} chars; C holds a short line only (≤90 chars), so left-align longer text`)
-      }
-      if ((b.blocks || []).some((x) => !['text', 'image'].includes(x.type))) {
-        add('warn', i, 'landing-center-block', 'A centered section holds only text or one image; left-align lists, tables and steps')
-      }
-    }
-    if (b.aside && ['text', 'list', 'heading', 'todo', 'divider'].includes(b.aside.type)) {
-      add('warn', i, 'landing-aside-weak', `aside is ${b.aside.type}, too light to balance the text; use image / diagram / chart / code / compare / table`)
-    }
-  })
-
-  const warns = report()
-  process.exit(warns > 0 ? 1 : 0)
-}
 
 const textOf = (b) =>
   b.text || b.title || b.caption || (b.items || []).map((x) => x.text || x.title || '').join('')

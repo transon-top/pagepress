@@ -13,9 +13,8 @@ Input is a data.json (usually from `a2page-compose`); output is one self-contain
 
 ## Contracts
 
-- Report page schema: `${CLAUDE_SKILL_DIR}/../a2page/contracts/page.schema.json`
-- Landing page schema: `${CLAUDE_SKILL_DIR}/../a2page/contracts/landing.schema.json` (enabled automatically by `layout: "landing"`)
-- Both schemas are owned by the umbrella skill `a2page`, and compose and render read the same files; `--schema` swaps in a custom contract temporarily
+- Page schema: `${CLAUDE_SKILL_DIR}/../a2page/contracts/page.schema.json`
+- The schema is owned by the umbrella skill `a2page`, and compose and render read the same file; `--schema` swaps in a custom contract temporarily
 
 When validation fails, return render.mjs's error text verbatim to the data author (or the model) for one retry; the error already points at `/blocks/<i>`, naming the block and field.
 
@@ -50,7 +49,7 @@ If the page lacks a block, neither check nor install its tools. `formula`, `diag
 node "${CLAUDE_SKILL_DIR}/tools/render.mjs" --data <file> [--out <file>] [--theme <name|file>] [--schema <file>]
 ```
 
-Defaults are templates and styles in `assets/scaffold/` and schemas in `${CLAUDE_SKILL_DIR}/../a2page/contracts/`; no scaffold copy or workspace setup is needed. Landing pages are the exception: the first landing render installs `<project root>/.a2page/` (see Landing pages), and later renders read those copies automatically. Without `--out`, output goes to `<data dir>/<data name>.html`, with the same-name `.json` in the same directory; when the `.json` is the source file itself, it is skipped and the source remains untouched. With a `<workspace>`, the default output is `<workspace>/page.html`. Exit code 0 means the render is done.
+Defaults are templates and styles in `assets/scaffold/` and schemas in `${CLAUDE_SKILL_DIR}/../a2page/contracts/`; no scaffold copy or workspace setup is needed. Without `--out`, output goes to `<data dir>/<data name>.html`, with the same-name `.json` in the same directory; when the `.json` is the source file itself, it is skipped and the source remains untouched. With a `<workspace>`, the default output is `<workspace>/page.html`. Exit code 0 means the render is done.
 
 The renderer also does three things:
 
@@ -72,10 +71,6 @@ The template always emits og:type/title/description, og:site_name (default `labs
 
 Three base themes: `theme-throughline` (default) also changes the layout — framed blocks lose their gap and share one edge (stats and compare grids join seamlessly too), section rules and header/footer rules run from the content column's left edge to the viewport's right edge, a vertical rule runs down the TOC's right side for the viewport height, and the current section gets an accent block and tick; `theme-forest` keeps the original layout; `theme-blue` is tokens plus screen decoration — sky-blue paper, white panels, ink edges with offset hard shadows, monospace headings, pixel bars in the header/footer, and a night-sea dark scheme. When a description matches no theme, pick the closest and say so at delivery; never create a theme for one request unless asked. Add a row here when adding a theme.
 
-## Landing pages
-
-With `layout: "landing"`, the renderer automatically switches to `${CLAUDE_SKILL_DIR}/../a2page/contracts/landing.schema.json`, appends `assets/landing/landing.css`, and loads landing templates from `assets/landing/components/`; the report-page schema, templates, and output carry no landing content. The first landing render in a project copies the landing contract, the generic page contract (`page.schema.json`), styles, and templates into `<project root>/.a2page/` (nearest `.git` ancestor of the data file; the data directory when there is no git). Later renders prefer those project files per file and fall back to the skill, so customizing a project's landing never edits the skill; the project keeps its copy across skill upgrades, and deleting `.a2page/` reinstalls a fresh one on the next render. A project component is one schema addition plus one template: add its type to `LandingBlock` (top-level) or `Block` (inside sections), then add `components/b-<type>.eta`. Build-time passes (image inlining, formulas, plots, diagrams) run on the standard block types and recurse through `blocks` / `aside` / `media`; a custom field that carries a formula or image path is not processed. A page with `"splash": true` additionally appends `assets/landing/splash.css`, skips the hero, and may use the `project` block (`b-project.eta`). Landing pages reuse theme tokens; section frames, hero, CTA, header skeleton, and rails come from that stylesheet, while header appearance (rules, rounded pixel card, translucent blur) lives in the landing theme files. Generic block templates still come from `assets/scaffold/components/`; the renderer preloads both template directories, and includes resolve across them.
-
 ## Completion checks
 
 - Exit code 0; output size and block count as expected
@@ -87,7 +82,6 @@ With `layout: "landing"`, the renderer automatically switches to `${CLAUDE_SKILL
 - With `plot`: go through acceptance step 5 under "Workflow" in `${CLAUDE_SKILL_DIR}/../a2page-compose/references/plotting.md`
 - With `tikz`: go through "Acceptance" in `${CLAUDE_SKILL_DIR}/../a2page-compose/references/tikz.md`
 - With `asy`: go through "Accuracy and acceptance" in `${CLAUDE_SKILL_DIR}/../a2page-compose/references/asymptote.md`
-- Landing pages: check desktop, phone, and print; rails and section frames appear on screen only
 
 ## Print
 
@@ -101,11 +95,10 @@ Pages carry their own print styles; screen output is unaffected. Browser "Print 
 
 ## Customization (optional)
 
-The default pipeline uses `assets/scaffold`, and most pages need no change. To narrow the data contract or swap colors, copy a single file and pass it as an argument. Report pages and landing pages differ:
+The default pipeline uses `assets/scaffold`, and most pages need no change. To narrow the data contract or swap colors, copy a single file and pass it as an argument.
 
-- Customize a project's landing: edit `<project root>/.a2page/` after the first landing render. The renderer prefers `landing.schema.json`, `page.schema.json`, and `landing/` (CSS, templates, landing themes) per file with no extra argument; a file deleted there falls back to the skill. Deleting `.a2page/` reinstalls a fresh copy on the next render and loses local edits.
 - Narrow the schema: copy `${CLAUDE_SKILL_DIR}/../a2page/contracts/page.schema.json`, delete unused branches from `$defs.Block.oneOf` and the `$defs` only they reference (such as `Href`, `ImageSrc`), keep `additionalProperties: false`, and pass it with `--schema <file>`. A narrower schema makes it harder for the model to invent fields.
-- Swap a theme: copy `assets/scaffold/themes/theme-<name>.css` and change tokens, then pass it with `--theme <file>`. Component styles and the fixed code palette (Ayu) live in `theme.css`; colors always go through tokens. Landing frames, section ticks, and panels live in a separate `assets/landing/themes/theme-<name>.css` (matched by theme file name) concatenated only for landing pages; without it, landing pages use the neutral whitespace layout.
+- Swap a theme: copy `assets/scaffold/themes/theme-<name>.css` and change tokens, then pass it with `--theme <file>`. Component styles and the fixed code palette (Ayu) live in `theme.css`; colors always go through tokens.
 - Custom templates: copy `assets/scaffold` into a workspace and pass it as render.mjs's first positional argument; a `page.schema.json` inside the workspace takes precedence, otherwise it falls back to `${CLAUDE_SKILL_DIR}/../a2page/contracts/`.
 - Changing component templates, adding components, rebuilding the gallery: see `references/maintaining.md`.
 

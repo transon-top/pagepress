@@ -4,5 +4,5 @@
   "version": "0.1.0",
   "description": "A2Page: renders schema-constrained JSON into a self-contained HTML page. Includes the a2page, a2page-compose, and a2page-render skills.",
   "author": { "name": "transon-top" },
-  "keywords": ["a2page", "html", "static-page", "report", "landing-page"]
+  "keywords": ["a2page", "html", "static-page", "report"]
 }

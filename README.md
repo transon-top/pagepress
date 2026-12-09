@@ -23,8 +23,7 @@ pagepress/
 │   ├── a2page/                 # umbrella skill: routing + contracts
 │   │   ├── SKILL.md
 │   │   └── contracts/
-│   │       ├── page.schema.json
-│   │       └── landing.schema.json
+│   │       └── page.schema.json
 │   ├── a2page-compose/         # composition
 │   │   ├── SKILL.md
 │   │   ├── references/         # genres, ordering, block pragmatics, copy, block details
@@ -111,10 +110,6 @@ Every demo in `skills/a2page-render/assets/gallery/` at desktop (1440×900) and 
 
 | Demo | Desktop | Mobile |
 | --- | --- | --- |
-| Landing page · Throughline | <img src="screenshots/case-landing-pc.png" width="560" alt="Landing page, throughline theme, desktop"> | <img src="screenshots/case-landing-mobile.png" width="150" alt="Landing page, throughline theme, mobile"> |
-| Landing page · Blue | <img src="screenshots/case-landing-blue-pc.png" width="560" alt="Landing page, blue theme, desktop"> | <img src="screenshots/case-landing-blue-mobile.png" width="150" alt="Landing page, blue theme, mobile"> |
-| Landing page · Forest | <img src="screenshots/case-landing-forest-pc.png" width="560" alt="Landing page, forest theme, desktop"> | <img src="screenshots/case-landing-forest-mobile.png" width="150" alt="Landing page, forest theme, mobile"> |
-| Splash landing | <img src="screenshots/case-splash-pc.png" width="560" alt="Splash landing page, desktop"> | <img src="screenshots/case-splash-mobile.png" width="150" alt="Splash landing page, mobile"> |
 | Research report | <img src="screenshots/case-research-pc.png" width="560" alt="Research report, desktop"> | <img src="screenshots/case-research-mobile.png" width="150" alt="Research report, mobile"> |
 | Study notes | <img src="screenshots/case-study-notes-pc.png" width="560" alt="Study notes, desktop"> | <img src="screenshots/case-study-notes-mobile.png" width="150" alt="Study notes, mobile"> |
 | Component gallery · Throughline | <img src="screenshots/theme-throughline-pc.png" width="560" alt="Component gallery, throughline theme, desktop"> | <img src="screenshots/theme-throughline-mobile.png" width="150" alt="Component gallery, throughline theme, mobile"> |

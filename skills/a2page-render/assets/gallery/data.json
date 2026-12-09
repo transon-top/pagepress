@@ -14,7 +14,7 @@
     },
     {
       "label": "Components",
-      "value": "24 (5 landing-only)"
+      "value": "19"
     }
   ],
   "toc": {
@@ -33,8 +33,8 @@
     },
     {
       "type": "card",
-      "title": "Three pages built from genre skeletons",
-      "text": "A research report, study notes, and a landing page, each through the full JSON → template pipeline; case pages use the default throughline theme, and the landing page also ships forest and blue variants.",
+      "title": "Two pages built from genre skeletons",
+      "text": "A research report and study notes, each through the full JSON → template pipeline; case pages use the default throughline theme.",
       "links": [
         {
           "label": "Research report: log stack",
@@ -43,18 +43,6 @@
         {
           "label": "Study notes: B+ tree",
           "href": "./case-study-notes.html"
-        },
-        {
-          "label": "Landing page: big sections (throughline)",
-          "href": "./case-landing.html"
-        },
-        {
-          "label": "Landing page: big sections (forest)",
-          "href": "./case-landing-forest.html"
-        },
-        {
-          "label": "Landing page: big sections (blue)",
-          "href": "./case-landing-blue.html"
         }
       ]
     },
@@ -115,11 +103,6 @@
           "Navigation",
           "toc (page-level)",
           "Collects headings automatically; scroll highlight; left rail on desktop, collapsible on mobile"
-        ],
-        [
-          "Landing",
-          "section / proof / quote / faq / cta",
-          "layout=landing only; section supports stack/split/flip/center, and split/flip need a weighted visual aside"
         ]
       ],
       "caption": "Examples by category follow"
@@ -655,7 +638,7 @@
       "items": [
         {
           "label": "Components",
-          "value": "24 (5 landing-only)"
+          "value": "19"
         },
         {
           "label": "External requests",

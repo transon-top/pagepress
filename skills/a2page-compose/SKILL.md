@@ -2,7 +2,7 @@
 name: a2page-compose
 argument-hint: '[page request / source material]'
 description: >-
-  A2Page composition stage: turn a page request into schema-constrained data.json — judge genre and promise, set beats, choose blocks by pragmatics, write copy without AI tells, and run structural lint. Produces JSON only, never HTML; rendering, themes, and print belong to a2page-render. Use for reports, explainers, data pages, study notes, technical blogs, technical history, science explainers, landing pages, and research/comparison pages.
+  A2Page composition stage: turn a page request into schema-constrained data.json — judge genre and promise, set beats, choose blocks by pragmatics, write copy without AI tells, and run structural lint. Produces JSON only, never HTML; rendering, themes, and print belong to a2page-render. Use for reports, explainers, data pages, study notes, technical blogs, technical history, science explainers, and research/comparison pages.
 ---
 
 # A2Page Compose: compose the data
@@ -14,8 +14,7 @@ Input is a request or source material; the only output is `data.json` (plus `out
 ## Contracts
 
 - Report pages: `${CLAUDE_SKILL_DIR}/../a2page/contracts/page.schema.json`; `$defs.Block.oneOf` is the block allowlist
-- Landing pages: `${CLAUDE_SKILL_DIR}/../a2page/contracts/landing.schema.json`; set `layout: "landing"` at the top level
-- Both schemas are owned by the family umbrella skill `a2page`; render seeds a project copy at `.a2page/landing.schema.json` on the first landing render. When that file exists, compose against it (the project may have narrowed the contract); the same applies to `.a2page/page.schema.json` for generic blocks inside sections. Otherwise use the skill's files
+- The schema is owned by the family umbrella skill `a2page`
 
 Schema validation happens at render time. Write against the schema here and run `tools/lint.mjs` when done. Every error points at `/blocks/<i>`, naming the block and field.
 
@@ -25,7 +24,6 @@ Skeletons to copy (in the render skill's assets):
 - `${CLAUDE_SKILL_DIR}/../a2page-render/assets/scaffold/sample-study-notes.json` (study notes)
 - `${CLAUDE_SKILL_DIR}/../a2page-render/assets/scaffold/sample-comparison.json` (option comparison)
 - `${CLAUDE_SKILL_DIR}/../a2page-render/assets/scaffold/sample-report.json` (delivery report)
-- `${CLAUDE_SKILL_DIR}/../a2page-render/assets/landing/sample.json` (landing page with header / hero / logos / structured footer)
 
 ## JSON only
 
@@ -59,13 +57,8 @@ Write the key fields per this table:
 | --- | --- |
 | `title` | Required, schema ≤60 characters; rendered as both `<title>` and the body h1 |
 | `description` | Required, schema 40–160 characters; rendered as meta description and og:description |
-| `layout` | Optional (default report page). Landing pages set `"landing"`, enabling the big-section shell and landing-only blocks; report pages using it are rejected by the schema |
-| `header` | `layout: "landing"` only, optional: `brand` required; `logo`, `favicon`, `logoOnly`, `href`, `nav` (≤4 in-page links), `cta` optional; renders as a sticky header styled by the theme |
-| `splash` | `layout: "landing"` only, optional boolean: brand-homepage style with no hero or subtitle; the first section fills the viewport and its title is screen-reader-only |
-| `hero` | `layout: "landing"` only, required unless `splash` is true: `cta` (the single primary button), `secondary` (optional text link), `proof`, `width`, `media` |
-| `subtitle` | Required on landing pages unless `splash` is true, rendered under the h1; optional on report pages |
-| `seo` | Optional on landing pages: `canonical`, `ogImage`, `ogImageAlt`, `ogImageWidth`, `ogImageHeight`, `ogLocale`, `twitterDescription`, `jsonLd`; omit it for local files |
-| `meta` | Optional, ≤6 `{label, value}` pairs; `label` names the field (date, team, classification), `value` gives the value; stacked as label/value rows under the title. Landing pages do not render meta |
+| `subtitle` | Optional on report pages, rendered under the h1 |
+| `meta` | Optional, ≤6 `{label, value}` pairs; `label` names the field (date, team, classification), `value` gives the value; stacked as label/value rows under the title |
 | `lang` | English pages may omit it (defaults to `en`); other languages must set it, e.g. `fr`, `zh-CN`, `zh-TW` |
 | `siteName` | Optional, og:site_name; defaults to `labs.ggbun.com` |
 | `image.alt` | Required, one sentence describing what the image shows (the schema enforces it) |
@@ -83,7 +76,7 @@ Wire it up per scenario:
 node "${CLAUDE_SKILL_DIR}/tools/lint.mjs" <data.json> --genre=<narrative|report>
 ```
 
-`--genre` takes the family: `narrative` for narrative pages, `report` for judgment and learning pages; concrete narrative genre names such as `tech-blog` are also accepted. Pages with `layout: "landing"` automatically run landing rules (section count, proof, CTA position, nested headings, consecutive same-side visual imbalance) regardless of `--genre`. Any warn exits 1 and counts as a failed generation; fix at `/blocks/<i>` instead of rewriting the page. Rules and fixes are in "Structural check" in `references/page-grammar.md` and in `references/genres/landing.md`.
+`--genre` takes the family: `narrative` for narrative pages, `report` for judgment and learning pages; concrete narrative genre names such as `tech-blog` are also accepted. Any warn exits 1 and counts as a failed generation; fix at `/blocks/<i>` instead of rewriting the page. Rules and fixes are in "Structural check" in `references/page-grammar.md`.
 
 Done when: exit code 0. Review info items and confirm or adjust.
 
@@ -111,7 +104,7 @@ Component fields:
 | --- | --- | --- |
 | `heading` | `text`, `level` 2–6 | The page title is the h1; body headings go up to h6 |
 | `text` | `text`, `lead`, `notes` | Plain text, no markdown parsing; `notes` holds 1–3 annotations, in the right margin on desktop, after the paragraph on narrow screens and in print |
-| `list` | `items`, `ordered`, `variant` | `variant: "points"` uses the compact accent-dash style on landing pages |
+| `list` | `items`, `ordered`, `variant` | `variant: "points"` uses the compact accent-dash style |
 | `table` | `head`, `rows`, `caption`, `index` | Each row needs the same cell count as the head; the renderer does not pad. Sequence marks (A/B, 1/2) get their own first column with `index: true`, which narrows that column; keep them out of content cells |
 | `card` | `title`, `text`, `blocks`, `links` | `blocks` nests any component, up to 12 |
 | `code` | `code`, `language`, `filename` | Build-time syntax highlighting (bash, css, diff, go, java, js/ts, json, markdown, python, rust, sql, html/xml, yaml); unregistered languages are escaped as plain text; colors follow the light/dark theme |
@@ -132,34 +125,14 @@ Component fields:
 | `divider` | none | |
 | `toc` | page-level `page.toc`: `title` | Page-level, not a block; collects the H1 and body H2–H6 at every level, with no configurable depth |
 
-### Landing components (`layout: "landing"` only)
-
-These blocks do not belong to report pages; the schema's `LandingBlock` allows them only in a landing page's top-level `blocks`, and generic blocks must go inside `section.blocks`.
-
-| type | Key fields | Notes |
-| --- | --- | --- |
-| `section` | `title`, `lead`, `width`, `layout`, `aside`, `blocks`, `id`, `continues`, `actions`, `actionsAlign` | One claim per section; `layout` is `stack` (default) / `split` / `flip` / `center`; `split`/`flip` require a visual `aside`; `blocks` holds generic blocks, 1–12; `continues: true` joins this block to the previous one; `actions` adds a button row, `actionsAlign` picks left or right |
-| `proof` | `items`: `label` / `value` / `note` | Evidence strip, exactly 3 items, flush to both rails |
-| `logos` | `title`, `items`: `src` / `alt` | Customer logo wall, 2–8 marks, flush to both rails; `src` inlines per image rules; delete the block without real logos |
-| `quote` | `text`, `author`, `role`, `source` | Customer quote; `source` is `{label, href}`; omit it without a real source |
-| `faq` | `title`, `lead`, `items`: `q` / `a` | Objections, 4–6 items |
-| `cta` | `title`, `text`, `action`, `note` | Closing action, exactly one and the final block |
-| `project` | `kicker`, `name`, `tagline`, `lead`, `inlineCode`, `points`, `meta`, `actions`, `shots`, `continues` | One side project: copy left, screenshots right; `actions` are `{label, href, style: "btn"｜"link"}`, `shots` are image blocks, 1–3; `continues: true` joins this block to the previous one. Splash pages only in practice |
-| Page `header` | `brand`, `logo`, `logoOnly`, `href`, `nav`, `cta` | Optional header. `logo` is an optional brand mark, inlined per image rules and also used as the favicon unless `favicon` overrides it; omit both to use the theme logo. A wide wordmark keeps its aspect ratio at the header height. `logoOnly: true` shows the mark alone, with `brand` as the accessible name (requires `logo`). Hidden in print |
-| Page `hero` | `cta`, `secondary`, `proof`, `width`, `media` | First screen; `cta` is the single primary button, `secondary` an optional text link; centered without `media`, text left / visual right with it |
-
-`width` ranges 640–1600 and defaults to 1120; it sets the section content width, with 24px added on each side for the rails. Use one width across the page so the rails stay continuous. Fields and beats are in `references/genres/landing.md`.
-
-For a brand visual, use a `section` with `"layout": "center"` holding one `image`, omitting `title`/`lead`; on a regular landing page it remains one section among the beats. A page that is only a wordmark plus destinations sets `"splash": true` instead (no hero/subtitle, screen-reader-only title).
-
-`footer` accepts a string or `{ "text": "© 2026 Brand. All rights reserved.", "links": [{"label": "Contact · Transon", "href": "mailto:…"}], "note": "Company No. …-1" }`; the structured form stacks a centered copyright line, link row, and small note, suited to copyright, contact details, and registration numbers.
+`footer` accepts a string, rendered as the page footer line.
 
 ## Reference map
 
 | File | Covers |
 | --- | --- |
 | `references/genres.md` | Family decision, promise, outline.json contract, signs of a bad call |
-| `references/genres/*.md` | Six-beat / eight-beat tables for narrative genres and tutorial (including landing) |
+| `references/genres/*.md` | Six-beat / eight-beat tables for narrative genres and tutorial |
 | `references/content-design.md` | Judgment/learning skeletons, ordering, headings, layering, tables |
 | `references/page-grammar.md` | Block pragmatics, rhythm constants, adjacency rules, lint rules and fixes |
 | `references/anti-ai-writing.md` | Sentence-level copy, hard quotas, field guidance, self-check |
@@ -171,8 +144,7 @@ For a brand visual, use a `section` with `"layout": "center"` holding one `image
 ## Pre-delivery self-check
 
 1. Genre: go through "Signs of a bad call" in `references/genres.md`; you can restate the `promise`
-2. Landing page: go through the beats and hard rules in `references/genres/landing.md`
-3. Structure: `tools/lint.mjs` exits 0
+2. Structure: `tools/lint.mjs` exits 0
 4. Content: go through "Pre-delivery self-check" in `references/content-design.md`: one genre, one primary order, headings that chain, a first-screen conclusion, self-contained sections
 5. Copy: go through "Pre-delivery self-check" in `references/anti-ai-writing.md` item by item with zero hard-quota hits; check every heading against the template-word list
 6. Advanced blocks: go through the "Acceptance" section of each block's reference
