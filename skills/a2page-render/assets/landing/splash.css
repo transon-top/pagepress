@@ -56,6 +56,26 @@
 .layout-landing.layout-splash .sec.sec-split .sec-head {
   text-align: left;
 }
+/* Wide media scrolls inside its own box. Without a column width these blocks
+   size to max-content, overflow the viewport and get clipped by the page's
+   overflow-x: clip before their own overflow-x: auto can ever scroll. */
+.layout-landing.layout-splash .sec :is(.code, .diagram, .flow, .plot, .asy, .tikz, .chart-figure, .formula, .table-wrap) {
+  width: 100%;
+}
+/* Below the split breakpoint the section stacks; base landing.css keeps the
+   aside at align-self: start, which would shrink-wrap it to the chart's
+   intrinsic width instead of the column. */
+@media (max-width: 959.98px) {
+  .layout-landing.layout-splash .sec.sec-split .sec-aside {
+    align-self: stretch;
+  }
+  /* A phone column would scale the chart down until its labels are
+     unreadable; keep the built size and let the box scroll sideways. */
+  .layout-landing.layout-splash .plot-scroll > svg {
+    width: auto;
+    max-width: none;
+  }
+}
 .layout-landing.layout-splash .sec:not(.sec-cta) .image {
   width: 100%;
   margin: 0;

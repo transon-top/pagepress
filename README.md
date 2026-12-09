@@ -34,6 +34,7 @@ pagepress/
 │       ├── references/         # install, maintenance
 │       ├── tools/              # render.mjs and build-time renderers
 │       └── assets/             # templates, themes, samples, gallery
+├── screenshots/                # gallery previews used by this README
 └── README.md
 ```
 
@@ -104,9 +105,21 @@ node skills/a2page-render/tools/render.mjs --data data.json --theme theme-throug
 
 Render output lands next to data.json by default; `--out` changes the path. Themes: `theme-throughline` (default), `theme-forest`, `theme-blue`. Print from the browser and save as PDF for an A4 layout.
 
-## See components and styles
+## Gallery
 
-`skills/a2page-render/assets/gallery/` holds component list pages and case pages generated per theme; the same data across themes is the clearest comparison.
+Every demo in `skills/a2page-render/assets/gallery/` at desktop (1440×900) and mobile (390×844) viewports; the same data across themes is the clearest comparison. Full-size images live in [`screenshots/`](screenshots/).
+
+| Demo | Desktop | Mobile |
+| --- | --- | --- |
+| Landing page · Throughline | <img src="screenshots/case-landing-pc.png" width="560" alt="Landing page, throughline theme, desktop"> | <img src="screenshots/case-landing-mobile.png" width="150" alt="Landing page, throughline theme, mobile"> |
+| Landing page · Blue | <img src="screenshots/case-landing-blue-pc.png" width="560" alt="Landing page, blue theme, desktop"> | <img src="screenshots/case-landing-blue-mobile.png" width="150" alt="Landing page, blue theme, mobile"> |
+| Landing page · Forest | <img src="screenshots/case-landing-forest-pc.png" width="560" alt="Landing page, forest theme, desktop"> | <img src="screenshots/case-landing-forest-mobile.png" width="150" alt="Landing page, forest theme, mobile"> |
+| Splash landing | <img src="screenshots/case-splash-pc.png" width="560" alt="Splash landing page, desktop"> | <img src="screenshots/case-splash-mobile.png" width="150" alt="Splash landing page, mobile"> |
+| Research report | <img src="screenshots/case-research-pc.png" width="560" alt="Research report, desktop"> | <img src="screenshots/case-research-mobile.png" width="150" alt="Research report, mobile"> |
+| Study notes | <img src="screenshots/case-study-notes-pc.png" width="560" alt="Study notes, desktop"> | <img src="screenshots/case-study-notes-mobile.png" width="150" alt="Study notes, mobile"> |
+| Component gallery · Throughline | <img src="screenshots/theme-throughline-pc.png" width="560" alt="Component gallery, throughline theme, desktop"> | <img src="screenshots/theme-throughline-mobile.png" width="150" alt="Component gallery, throughline theme, mobile"> |
+| Component gallery · Blue | <img src="screenshots/theme-blue-pc.png" width="560" alt="Component gallery, blue theme, desktop"> | <img src="screenshots/theme-blue-mobile.png" width="150" alt="Component gallery, blue theme, mobile"> |
+| Component gallery · Forest | <img src="screenshots/theme-forest-pc.png" width="560" alt="Component gallery, forest theme, desktop"> | <img src="screenshots/theme-forest-mobile.png" width="150" alt="Component gallery, forest theme, mobile"> |
 
 ## Development
 
